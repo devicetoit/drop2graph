@@ -9,6 +9,28 @@ const sampleData = [
   { category: "C", x: 5, y: 50 },
 ];
 
+// Start Generation Here
+const csvData = [];
+
+useEffect(() => {
+  fetch("/path/to/your/data.csv")
+    .then((response) => response.text())
+    .then((data) => {
+      const rows = data.split("\n");
+      const headers = rows[0].split(",");
+      for (let i = 1; i < rows.length; i++) {
+        const values = rows[i].split(",");
+        const obj = {};
+        headers.forEach((header, index) => {
+          obj[header.trim()] = values[index].trim();
+        });
+        csvData.push(obj);
+      }
+    })
+    .catch((error) => console.error("Error loading CSV data:", error));
+}, []);
+
+
 const App = () => {
   const [filter, setFilter] = useState<string>("All");
   const [filteredData, setFilteredData] = useState(sampleData);
@@ -24,7 +46,7 @@ const App = () => {
 
   return (
     <div className="p-4">
-      <h1 className="text-xl font-bold mb-4">Drop2Graph - フィルター機能</h1>
+      <h1 className="text-xl font-bold mb-4">Drop2Graph</h1>
 
       {/* フィルタードロップダウン */}
       <label className="block mb-2">カテゴリを選択：</label>
