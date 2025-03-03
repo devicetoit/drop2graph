@@ -10,18 +10,6 @@ const sampleData1 = [
   { category: "C", x: 5, y: 50 },
 ];
 
-const sampleData2 = [
-  { category: "A", x: 12, y: -10 },
-  { category: "B", x: 23, y: -20 },
-  { category: "A", x: 34, y: -30 },
-  { category: "B", x: 45, y: -40 },
-  { category: "C", x: 56, y: -50 },
-];
-
-
-
-// ... existing code ...
-
 const App = () => {
   const [sampleData3, setSampleData3] = useState<any[]>([]);
   const [filter, setFilter] = useState<string>("All");
@@ -34,6 +22,7 @@ const App = () => {
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target?.result as string;
+        // CSVデータを解析して状態に保存
         const parsedData = Papa.parse(text, {
           header: true,
           dynamicTyping: true,
@@ -53,6 +42,7 @@ const App = () => {
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target?.result as string;
+        // CSVデータを解析して状態に保存
         const parsedData = Papa.parse(text, {
           header: true,
           dynamicTyping: true,
@@ -64,11 +54,37 @@ const App = () => {
     }
   };
 
+  // ドラッグオーバー時の処理（デフォルト動作を無効化）
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
   };
 
-  // ... existing code ...
+  // コンポーネントの初回マウント時にCSVデータをフェッチ
+  useEffect(() => {
+    fetch("/public/data.csv")
+      .then((response) => response.text())
+      .then((data) => {
+        const parsedData = Papa.parse(data, {
+          header: true,
+          dynamicTyping: true,
+        }).data;
+        setSampleData3(parsedData);
+      });
+  }, []);
+
+  console.log(sampleData1);
+  console.log(sampleData3);
+
+  const sampleData = sampleData1;
+
+  // フィルター適用処理
+  const applyFilter = () => {
+    if (filter === "All") {
+      setFilteredData(sampleData);
+    } else {
+      setFilteredData(sampleData.filter((d) => d.category === filter));
+    }
+  };
 
   return (
     <div className="p-4" onDrop={handleDrop} onDragOver={handleDragOver}>
@@ -108,7 +124,7 @@ const App = () => {
           </tr>
         </thead>
         <tbody>
-          {sampleData3.map((d, index) => (
+          {sampleData.map((d, index) => (
             <tr key={index}>
               <td className="border px-4 py-2">{d.category}</td>
               <td className="border px-4 py-2">{d.x}</td>
