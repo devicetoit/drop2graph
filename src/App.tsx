@@ -20,42 +20,62 @@ const sampleData2 = [
 
 
 
+// ... existing code ...
 
 const App = () => {
   const [sampleData3, setSampleData3] = useState<any[]>([]);
-  useEffect(() => {
-    fetch("/public/data.csv")
-      .then((response) => response.text())
-      .then((data) => {
-        const parsedData = Papa.parse(data, {
+  const [filter, setFilter] = useState<string>("All");
+  const [filteredData, setFilteredData] = useState(sampleData3);
+
+  // ファイルが選択されたときの処理
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        const parsedData = Papa.parse(text, {
           header: true,
           dynamicTyping: true,
         }).data;
         setSampleData3(parsedData);
-      });
-  }, []);
-
-  console.log(sampleData1);
-
-  console.log(sampleData3);
-
-  const sampleData = sampleData3;
-  const [filter, setFilter] = useState<string>("All");
-  const [filteredData, setFilteredData] = useState(sampleData);
-
-
-  // フィルター適用処理
-  const applyFilter = () => {
-    if (filter === "All") {
-      setFilteredData(sampleData);
-    } else {
-      setFilteredData(sampleData.filter((d) => d.category === filter));
+        setFilteredData(parsedData);
+      };
+      reader.readAsText(file);
     }
   };
 
+  // ドラッグアンドドロップの処理
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const file = event.dataTransfer.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        const parsedData = Papa.parse(text, {
+          header: true,
+          dynamicTyping: true,
+        }).data;
+        setSampleData3(parsedData);
+        setFilteredData(parsedData);
+      };
+      reader.readAsText(file);
+    }
+  };
+
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+  };
+
+  // ... existing code ...
+
   return (
-    <div className="p-4">
+    <div className="p-4" onDrop={handleDrop} onDragOver={handleDragOver}>
       <h1 className="text-xl font-bold mb-4">Drop2Graph</h1>
+
+      {/* ファイル選択ボタン */}
+      <input type="file" accept=".csv" onChange={handleFileChange} />
 
       {/* フィルタードロップダウン */}
       <label className="block mb-2">カテゴリを選択：</label>
@@ -88,7 +108,7 @@ const App = () => {
           </tr>
         </thead>
         <tbody>
-          {sampleData.map((d, index) => (
+          {sampleData3.map((d, index) => (
             <tr key={index}>
               <td className="border px-4 py-2">{d.category}</td>
               <td className="border px-4 py-2">{d.x}</td>
