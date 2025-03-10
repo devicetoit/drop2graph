@@ -72,8 +72,8 @@ const App = () => {
       });
   }, []);
 
-  console.log(sampleData1);
-  console.log(sampleData3);
+  //console.log(sampleData1);
+  //console.log(sampleData3);
 
   const sampleData = sampleData1;
 
