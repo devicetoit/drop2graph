@@ -10,19 +10,56 @@ const sampleData1 = [
   { category: "C", x: 5, y: 50 },
 ];
 
-const sampleData2 = [
-  { category: "A", x: 12, y: -10 },
-  { category: "B", x: 23, y: -20 },
-  { category: "A", x: 34, y: -30 },
-  { category: "B", x: 45, y: -40 },
-  { category: "C", x: 56, y: -50 },
-];
-
-
-
-
 const App = () => {
   const [sampleData3, setSampleData3] = useState<any[]>([]);
+  const [filter, setFilter] = useState<string>("All");
+  const [filteredData, setFilteredData] = useState(sampleData3);
+
+  // ファイルが選択されたときの処理
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        // CSVデータを解析して状態に保存
+        const parsedData = Papa.parse(text, {
+          header: true,
+          dynamicTyping: true,
+        }).data;
+        setSampleData3(parsedData);
+        setFilteredData(parsedData);
+      };
+      reader.readAsText(file);
+    }
+  };
+
+  // ドラッグアンドドロップの処理
+  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    const file = event.dataTransfer.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        // CSVデータを解析して状態に保存
+        const parsedData = Papa.parse(text, {
+          header: true,
+          dynamicTyping: true,
+        }).data;
+        setSampleData3(parsedData);
+        setFilteredData(parsedData);
+      };
+      reader.readAsText(file);
+    }
+  };
+
+  // ドラッグオーバー時の処理（デフォルト動作を無効化）
+  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+  };
+
+  // コンポーネントの初回マウント時にCSVデータをフェッチ
   useEffect(() => {
     fetch("/public/data.csv")
       .then((response) => response.text())
@@ -35,14 +72,10 @@ const App = () => {
       });
   }, []);
 
-  console.log(sampleData1);
+  //console.log(sampleData1);
+  //console.log(sampleData3);
 
-  console.log(sampleData3);
-
-  const sampleData = sampleData3;
-  const [filter, setFilter] = useState<string>("All");
-  const [filteredData, setFilteredData] = useState(sampleData);
-
+  const sampleData = sampleData1;
 
   // フィルター適用処理
   const applyFilter = () => {
@@ -54,8 +87,11 @@ const App = () => {
   };
 
   return (
-    <div className="p-4">
+    <div className="p-4" onDrop={handleDrop} onDragOver={handleDragOver}>
       <h1 className="text-xl font-bold mb-4">Drop2Graph</h1>
+
+      {/* ファイル選択ボタン */}
+      <input type="file" accept=".csv" onChange={handleFileChange} />
 
       {/* フィルタードロップダウン */}
       <label className="block mb-2">カテゴリを選択：</label>

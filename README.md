@@ -1,50 +1,60 @@
-# React + TypeScript + Vite
+# Drop2Graph
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## 概要
+Drop2Graphは、データを視覚化するためのWebアプリケーションです。ReactとPlotly.jsを使用して、インタラクティブなグラフを作成します。
 
-Currently, two official plugins are available:
+## 特徴
+- CSVデータのインポートと解析
+- インタラクティブなグラフの生成
+- リアルタイムプレビュー
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 必要条件
+- Node.js
+- npm または yarn
 
-## Expanding the ESLint configuration
+## インストール
+プロジェクトをクローンし、依存関係をインストールします。
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```bash
+git clone <リポジトリのURL>
+cd drop2graph
+npm install
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+## 使用方法
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+### 開発サーバーの起動
+開発サーバーを起動するには、以下のコマンドを実行します。
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+```bash
+npm run dev
 ```
+
+### ビルド
+プロジェクトをビルドするには、以下のコマンドを実行します。
+
+```bash
+npm run build
+```
+
+### プレビュー
+ビルド後のプロジェクトをプレビューするには、以下のコマンドを実行します。
+
+```bash
+npm run preview
+```
+
+## スクリプト
+- `npm run dev`: 開発サーバーを起動します。
+- `npm run build`: プロジェクトをビルドします。
+- `npm run lint`: コードをESLintでチェックします。
+- `npm run preview`: ビルド後のプロジェクトをプレビューします。
+
+## 使用している技術
+- React
+- Plotly.js
+- Vite
+- TypeScript
+
+## ライセンス
+このプロジェクトはMITライセンスの下で提供されています。
