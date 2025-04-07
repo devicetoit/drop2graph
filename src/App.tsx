@@ -10,10 +10,11 @@ const sampleData1 = [
   { category: "C", x: 5, y: 50 },
 ];
 
+
 const App = () => {
-  const [sampleData3, setSampleData3] = useState<any[]>([]);
-  const [filter, setFilter] = useState<string>("All");
-  const [filteredData, setFilteredData] = useState(sampleData3);
+  const [data, setData] = useState<any[]>([]);
+  const [csvData, setCsvData] = useState<any[]>([]);
+  const [headers, setHeaders] = useState<string[]>([]);
 
   // ファイルが選択されたときの処理
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -22,18 +23,18 @@ const App = () => {
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target?.result as string;
-        // CSVデータを解析して状態に保存
         const parsedData = Papa.parse(text, {
           header: true,
           dynamicTyping: true,
-        }).data;
-        setSampleData3(parsedData);
-        setFilteredData(parsedData);
+        });
+        setCsvData(parsedData.data);
+        setData(parsedData.data);
+        setHeaders(parsedData.meta.fields || []);
       };
       reader.readAsText(file);
     }
   };
-
+  
   // ドラッグアンドドロップの処理
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -42,13 +43,13 @@ const App = () => {
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target?.result as string;
-        // CSVデータを解析して状態に保存
         const parsedData = Papa.parse(text, {
           header: true,
           dynamicTyping: true,
-        }).data;
-        setSampleData3(parsedData);
-        setFilteredData(parsedData);
+        });
+        setCsvData(parsedData.data);
+        setData(parsedData.data);
+        setHeaders(parsedData.meta.fields || []);
       };
       reader.readAsText(file);
     }
@@ -59,94 +60,49 @@ const App = () => {
     event.preventDefault();
   };
 
-  // コンポーネントの初回マウント時にCSVデータをフェッチ
-  useEffect(() => {
-    fetch("/public/data.csv")
-      .then((response) => response.text())
-      .then((data) => {
-        const parsedData = Papa.parse(data, {
-          header: true,
-          dynamicTyping: true,
-        }).data;
-        setSampleData3(parsedData);
-      });
-  }, []);
-
-  //console.log(sampleData1);
-  //console.log(sampleData3);
-
-  const sampleData = sampleData1;
-
-  // フィルター適用処理
-  const applyFilter = () => {
-    if (filter === "All") {
-      setFilteredData(sampleData);
+  // テーブル表示ボタンの処理
+  const showTable = () => {
+    if (csvData.length > 0) {
+      setData(csvData);
     } else {
-      setFilteredData(sampleData.filter((d) => d.category === filter));
+      setData(sampleData1);
     }
   };
 
   return (
     <div className="p-4" onDrop={handleDrop} onDragOver={handleDragOver}>
-      <h1 className="text-xl font-bold mb-4">Drop2Graph</h1>
+      <h1 className="text-xl font-bold mb-4">CSV Reader</h1>
 
       {/* ファイル選択ボタン */}
       <input type="file" accept=".csv" onChange={handleFileChange} />
 
-      {/* フィルタードロップダウン */}
-      <label className="block mb-2">カテゴリを選択：</label>
-      <select
-        className="border p-2 rounded"
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-      >
-        <option value="All">すべて</option>
-        <option value="A">A</option>
-        <option value="B">B</option>
-        <option value="C">C</option>
-      </select>
-
-      {/* フィルター適用ボタン */}
+      {/* テーブル表示ボタン */}
       <button
         className="ml-2 px-4 py-2 bg-blue-500 text-white rounded"
-        onClick={applyFilter}
+        onClick={showTable}
       >
-        適用
+        テーブル表示
       </button>
 
-      {/* フィルター前のデータをテーブルとして表示 */}
+      {/* テーブル表示 */}
       <table className="table-auto mt-4">
         <thead>
           <tr>
-            <th className="px-4 py-2">カテゴリ</th>
-            <th className="px-4 py-2">X</th>
-            <th className="px-4 py-2">Y</th>
+            {headers.map((header, index) => (
+              <th key={index} className="px-4 py-2">{header}</th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {sampleData.map((d, index) => (
+          {data.map((row, index) => (
             <tr key={index}>
-              <td className="border px-4 py-2">{d.category}</td>
-              <td className="border px-4 py-2">{d.x}</td>
-              <td className="border px-4 py-2">{d.y}</td>
+              {headers.map((header, i) => (
+                <td key={i} className="border px-4 py-2">{row[header]}</td>
+              ))}
             </tr>
           ))}
         </tbody>
       </table>
-
-      {/* グラフ表示 */}
-      <Plot
-        data={[
-          {
-            x: filteredData.map((d) => d.x),
-            y: filteredData.map((d) => d.y),
-            type: "scatter",
-            mode: "lines+markers",
-            marker: { color: "blue" },
-          },
-        ]}
-        layout={{ title: "フィルタリングされたデータ" }}
-      />
     </div>
   );
 };
