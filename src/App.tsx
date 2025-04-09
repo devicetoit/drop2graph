@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import Plot from "react-plotly.js";
 import Papa from "papaparse";
+import ReactDataSheet from "react-datasheet";
+import "react-datasheet/lib/react-datasheet.css";
 
 const sampleData1 = [
   { category: "A", x: 1, y: 10 },
@@ -19,6 +21,7 @@ const App = () => {
   const [xAxis, setXAxis] = useState<string>("");
   const [yAxis, setYAxis] = useState<string>("");
   const [legend, setLegend] = useState<string>("");
+  const [pivotData, setPivotData] = useState<any[][]>([]);
 
   useEffect(() => {
     //setCsvData(sampleData1);
@@ -75,11 +78,33 @@ const App = () => {
     ));
   };
 
+  // ピボットテーブルを生成する関数
+  const generatePivotTable = () => {
+    const pivot: any = {};
+    data.forEach((row) => {
+      const rowKey = row[xAxis];
+      const colKey = row[legend];
+      if (!pivot[rowKey]) {
+        pivot[rowKey] = {};
+      }
+      pivot[rowKey][colKey] = row[yAxis];
+    });
+
+    const pivotHeaders = Array.from(new Set(data.map((row) => row[legend])));
+    const pivotRows = Object.keys(pivot).map((rowKey) => {
+      const row = [rowKey];
+      pivotHeaders.forEach((header) => {
+        row.push(pivot[rowKey][header] || "");
+      });
+      return row;
+    });
+
+    setPivotData([["", ...pivotHeaders], ...pivotRows]);
+  };
+
   return (
     <div className="p-4" onDrop={handleDrop} onDragOver={handleDragOver}>
       <h1 className="text-xl font-bold mb-4">drop2graph</h1>
-
-      {/* ファイル選択ボタン */}
       <input type="file" accept=".csv" onChange={handleFileChange} />
 
       {/* 列選択ボックス */}
@@ -99,6 +124,14 @@ const App = () => {
           {renderOptions(headers)}
         </select>
       </div>
+
+      {/* ピボットテーブル生成ボタン */}
+      <button
+        onClick={generatePivotTable}
+        className="mt-4 p-2 bg-blue-500 text-white"
+      >
+        ピボットテーブルを生成
+      </button>
 
       {/* 折れ線グラフ表示 */}
       <Plot
@@ -146,6 +179,24 @@ const App = () => {
           ))}
         </tbody>
       </table>
+
+      {/* ピボットテーブル表示 */}
+      {pivotData.length > 0 && (
+        <div className="mt-4">
+          <h2 className="text-lg font-bold mb-2">ピボットテーブル</h2>
+          <ReactDataSheet
+            data={pivotData.map((row) => row.map((cell) => ({ value: cell })))}
+            valueRenderer={(cell) => cell.value}
+            onCellsChanged={(changes) => {
+              const grid = pivotData.map((row) => [...row]);
+              changes.forEach(({ cell, row, col, value }) => {
+                grid[row][col] = value;
+              });
+              setPivotData(grid);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };

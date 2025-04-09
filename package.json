@@ -13,6 +13,7 @@
     "papaparse": "^5.5.2",
     "plotly.js": "^3.0.1",
     "react": "^19.0.0",
+    "react-datasheet": "^1.4.12",
     "react-dom": "^19.0.0",
     "react-plotly.js": "^2.6.0"
   },
