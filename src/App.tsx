@@ -153,30 +153,40 @@ const App = () => {
     ));
   };
 
-
   return (
-    <div className="p-4" onDrop={handleDrop} onDragOver={handleDragOver}>
-      <h1 className="text-2xl font-bold mb-6 text-center">drop2graph</h1>
+    <div
+      className="p-4 bg-gray-100 min-h-screen"
+      onDrop={handleDrop}
+      onDragOver={handleDragOver}
+    >
+      <h1 className="text-3xl font-bold mb-6 text-center text-blue-600">
+        drop2graph
+      </h1>
       <div className="flex flex-col items-center">
         <input
           type="file"
           accept=".csv"
           onChange={handleFileChange}
-          className="mb-4"
+          className="mb-4 p-2 border border-gray-300 rounded shadow-sm"
         />
-  
+
         {/* フィルタUI */}
-        <div id="filter-ui" className="w-full max-w-md mb-6">
-          <h2 className="text-lg font-semibold mb-2">フィルタ設定</h2>
+        <div
+          id="filter-ui"
+          className="w-full max-w-md mb-6 bg-white p-4 rounded shadow-md"
+        >
+          <h2 className="text-lg font-semibold mb-2 text-gray-700">
+            フィルタ設定
+          </h2>
           {headers.map((header, index) => (
             <div key={index} className="flex items-center mb-2">
-              <label className="mr-2 w-1/3">{header}:</label>
+              <label className="mr-2 w-1/3 text-gray-600">{header}:</label>
               <select
                 value={filters[header] || ""}
                 onChange={(e) =>
                   setFilters({ ...filters, [header]: e.target.value })
                 }
-                className="w-2/3 p-1 border rounded"
+                className="w-2/3 p-1 border border-gray-300 rounded"
               >
                 <option value="">全て</option>
                 {renderFilterOptions(header)}
@@ -187,28 +197,33 @@ const App = () => {
             <button
               id="apply-filters-button"
               onClick={applyFilters}
-              className="p-2 bg-green-500 text-white rounded"
+              className="p-2 bg-green-500 text-white rounded shadow"
             >
               フィルタを適用
             </button>
             <button
               id="clear-filters-button"
               onClick={clearFilters}
-              className="p-2 bg-red-500 text-white rounded"
+              className="p-2 bg-red-500 text-white rounded shadow"
             >
               フィルタをクリア
             </button>
           </div>
         </div>
-  
+
         {/* テーブル表示 */}
-        <div className="w-full max-w-2xl mb-6">
-          <h2 className="text-lg font-semibold mb-2">データテーブル</h2>
+        <div className="w-full max-w-2xl mb-6 bg-white p-4 rounded shadow-md">
+          <h2 className="text-lg font-semibold mb-2 text-gray-700">
+            データテーブル
+          </h2>
           <table id="data-table" className="table-auto w-full border-collapse">
             <thead>
               <tr>
                 {headers.map((header, index) => (
-                  <th key={index} className="px-4 py-2 border-b">
+                  <th
+                    key={index}
+                    className="px-4 py-2 border-b text-left text-gray-600"
+                  >
                     {header}
                   </th>
                 ))}
@@ -216,9 +231,9 @@ const App = () => {
             </thead>
             <tbody>
               {filteredData.map((row, index) => (
-                <tr key={index}>
+                <tr key={index} className="hover:bg-gray-100">
                   {headers.map((header, i) => (
-                    <td key={i} className="border px-4 py-2">
+                    <td key={i} className="border px-4 py-2 text-gray-700">
                       {row[header]}
                     </td>
                   ))}
@@ -227,65 +242,70 @@ const App = () => {
             </tbody>
           </table>
         </div>
-  
+
         {/* 列選択ボックス */}
-        <div id="axis-selection" className="w-full max-w-md mb-6">
-          <h2 className="text-lg font-semibold mb-2">軸の選択</h2>
+        <div
+          id="axis-selection"
+          className="w-full max-w-md mb-6 bg-white p-4 rounded shadow-md"
+        >
+          <h2 className="text-lg font-semibold mb-2 text-gray-700">軸の選択</h2>
           <div className="flex flex-col">
-            <label className="mr-2">X軸:</label>
+            <label className="mr-2 text-gray-600">X軸:</label>
             <select
               value={xAxis}
               onChange={(e) => setXAxis(e.target.value)}
-              className="mb-2 p-1 border rounded"
+              className="mb-2 p-1 border border-gray-300 rounded"
             >
               {renderOptions(headers)}
             </select>
-  
-            <label className="mr-2">Y軸:</label>
+
+            <label className="mr-2 text-gray-600">Y軸:</label>
             <select
               value={yAxis}
               onChange={(e) => setYAxis(e.target.value)}
-              className="mb-2 p-1 border rounded"
+              className="mb-2 p-1 border border-gray-300 rounded"
             >
               {renderOptions(headers)}
             </select>
-  
-            <label className="mr-2">凡例:</label>
+
+            <label className="mr-2 text-gray-600">凡例:</label>
             <select
               value={legend}
               onChange={(e) => setLegend(e.target.value)}
-              className="p-1 border rounded"
+              className="p-1 border border-gray-300 rounded"
             >
               <option value="">なし</option>
               {renderOptions(headers)}
             </select>
           </div>
         </div>
-  
+
         {/* ピボットテーブル生成ボタン */}
         <button
           id="generate-pivot-button"
           onClick={generatePivotTable}
-          className="mb-4 p-2 bg-blue-500 text-white rounded"
+          className="mb-4 p-2 bg-blue-500 text-white rounded shadow"
         >
           ピボットテーブルを生成
         </button>
-  
+
         {/* コピー機能 */}
         <button
           id="copy-pivot-button"
           onClick={copyPivotTable}
-          className="mb-4 p-2 bg-yellow-500 text-white rounded"
+          className="mb-4 p-2 bg-yellow-500 text-white rounded shadow"
         >
           コピー
         </button>
         {copyFeedback && (
           <div className="mt-2 text-green-500">{copyFeedback}</div>
         )}
-  
+
         {/* 折れ線グラフ表示 */}
-        <div className="w-full max-w-2xl mb-6">
-          <h2 className="text-lg font-semibold mb-2">グラフ表示</h2>
+        <div className="w-full max-w-2xl mb-6 bg-white p-4 rounded shadow-md">
+          <h2 className="text-lg font-semibold mb-2 text-gray-700">
+            グラフ表示
+          </h2>
           <Plot
             data={
               pivotData.length > 1
@@ -306,13 +326,20 @@ const App = () => {
             }}
           />
         </div>
-  
+
         {/* ピボットテーブル表示 */}
         {pivotData.length > 0 && (
-          <div id="pivot-table" className="w-full max-w-2xl">
-            <h2 className="text-lg font-bold mb-2">ピボットテーブル</h2>
+          <div
+            id="pivot-table"
+            className="w-full max-w-2xl bg-white p-4 rounded shadow-md"
+          >
+            <h2 className="text-lg font-bold mb-2 text-gray-700">
+              ピボットテーブル
+            </h2>
             <ReactDataSheet
-              data={pivotData.map((row) => row.map((cell) => ({ value: cell })))}
+              data={pivotData.map((row) =>
+                row.map((cell) => ({ value: cell }))
+              )}
               valueRenderer={(cell) => cell.value}
               onCellsChanged={(changes) => {
                 const grid = pivotData.map((row) => [...row]);
@@ -327,8 +354,6 @@ const App = () => {
       </div>
     </div>
   );
-    
-
 };
 
 export default App;
