@@ -14,10 +14,23 @@ const sample_data = [
 ];
 
 // グラフの色設定
-const colors = ["blue", "red", "green", "orange", "purple", "brown"];
-
+const colors = [
+  "blue",
+  "red",
+  "green",
+  "orange",
+  "purple",
+  "brown",
+  "pink",
+  "yellow",
+  "cyan",
+  "magenta",
+  "lime",
+  "teal",
+];
 const App = () => {
   // ステートの初期化
+  const [fileNames, setFileNames] = useState<string[]>([]);
   const [data, set_data] = useState<any[]>([]);
   const [filtered_data, set_filtered_data] = useState<any[]>([]);
   const [headers, set_headers] = useState<string[]>([]);
@@ -88,9 +101,11 @@ const App = () => {
 
   // ファイル変更時の処理
   const handle_file_change = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      process_file(file);
+    const files = event.target.files;
+    if (files) {
+      const names = Array.from(files).map((file) => file.name);
+      setFileNames(names);
+      Array.from(files).forEach((file) => process_file(file));
     }
   };
 
@@ -176,17 +191,55 @@ const App = () => {
       onDrop={handle_drop}
       onDragOver={handle_drag_over}
     >
-      <h1 className="text-3xl font-bold mb-6 text-center text-blue-600">
-        drop2graph
-      </h1>
+      <div id="filter-ui" className="w-full bg-white p-4 rounded shadow-md">
+        <h1 className="text-3xl font-bold mb-6 text-center text-blue-600">
+          drop2graph
+        </h1>
+
+        <div
+          className="flex justify-center items-center w-full h-full"
+          onDrop={handle_drop}
+          onDragOver={handle_drag_over}
+        >
+          <div className="w-9/12 bg-white rounded-lg border-2 border-dashed border-gray-300 p-4 flex flex-col items-center justify-center">
+            <input
+              type="file"
+              accept=".csv"
+              onChange={handle_file_change}
+              className="p-2 border border-gray-300 rounded shadow-sm mb-2"
+              multiple
+            />
+            <span className="text-gray-500">or drag and drop files here</span>
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-2 gap-4 w-full">
         <div className="flex flex-col space-y-4">
-          <input
-            type="file"
-            accept=".csv"
-            onChange={handle_file_change}
-            className="p-2 border border-gray-300 rounded shadow-sm"
-          />
+          {/* 読み込んだファイル一覧の表示 */}
+          {fileNames.length > 0 && (
+            <div className="w-9/12 bg-white rounded-lg p-4 mt-4">
+              <h2 className="text-lg font-semibold mb-2 text-gray-700">
+                読み込んだファイル一覧
+              </h2>
+              <table className="table-auto w-full border-collapse">
+                <thead>
+                  <tr>
+                    <th className="px-4 py-2 border-b text-left text-gray-600">
+                      ファイル名
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fileNames.map((name, index) => (
+                    <tr key={index} className="hover:bg-gray-100">
+                      <td className="border px-4 py-2 text-gray-700">{name}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <div id="filter-ui" className="w-full bg-white p-4 rounded shadow-md">
             <h2 className="text-lg font-semibold mb-2 text-gray-700">
               フィルタ設定
@@ -223,142 +276,146 @@ const App = () => {
               </button>
             </div>
           </div>
-        </div>
 
-        <div
-          id="axis-selection"
-          className="w-full bg-white p-4 rounded shadow-md"
-        >
-          <h2 className="text-lg font-semibold mb-2 text-gray-700">軸の選択</h2>
-          <div className="flex flex-col">
-            <label className="mr-2 text-gray-600">X軸:</label>
-            <select
-              value={x_axis}
-              onChange={(e) => set_x_axis(e.target.value)}
-              className="mb-2 p-1 border border-gray-300 rounded"
+          <div className="w-full bg-white p-4 rounded shadow-md">
+            <h2 className="text-lg font-semibold mb-2 text-gray-700">
+              データテーブル
+            </h2>
+            <table
+              id="data-table"
+              className="table-auto w-full border-collapse"
             >
-              {render_options(headers)}
-            </select>
-
-            <label className="mr-2 text-gray-600">Y軸:</label>
-            <select
-              value={y_axis}
-              onChange={(e) => set_y_axis(e.target.value)}
-              className="mb-2 p-1 border border-gray-300 rounded"
-            >
-              {render_options(headers)}
-            </select>
-
-            <label className="mr-2 text-gray-600">凡例:</label>
-            <select
-              value={legend}
-              onChange={(e) => set_legend(e.target.value)}
-              className="p-1 border border-gray-300 rounded"
-            >
-              <option value="">なし</option>
-              {render_options(headers)}
-            </select>
-          </div>
-        </div>
-
-        <div className="w-full bg-white p-4 rounded shadow-md">
-          <h2 className="text-lg font-semibold mb-2 text-gray-700">
-            データテーブル
-          </h2>
-          <table id="data-table" className="table-auto w-full border-collapse">
-            <thead>
-              <tr>
-                {headers.map((header, index) => (
-                  <th
-                    key={index}
-                    className="px-4 py-2 border-b text-left text-gray-600"
-                  >
-                    {header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filtered_data.map((row, index) => (
-                <tr key={index} className="hover:bg-gray-100">
-                  {headers.map((header, i) => (
-                    <td key={i} className="border px-4 py-2 text-gray-700">
-                      {row[header]}
-                    </td>
+              <thead>
+                <tr>
+                  {headers.map((header, index) => (
+                    <th
+                      key={index}
+                      className="px-4 py-2 border-b text-left text-gray-600"
+                    >
+                      {header}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {filtered_data.map((row, index) => (
+                  <tr key={index} className="hover:bg-gray-100">
+                    {headers.map((header, i) => (
+                      <td key={i} className="border px-4 py-2 text-gray-700">
+                        {row[header]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-
-        <button
-          id="generate-pivot-button"
-          onClick={generate_pivot_table}
-          className="p-2 bg-blue-600 text-black rounded shadow"
-        >
-          ピボットテーブルを生成
-        </button>
-
-        {pivot_data.length > 0 && (
+        <div className="flex flex-col space-y-4">
           <div
-            id="pivot-table"
-            className="w-full bg-white p-4 rounded shadow-md mt-4"
+            id="axis-selection"
+            className="w-full bg-white p-4 rounded shadow-md"
           >
-            <h2 className="text-lg font-bold mb-2 text-gray-700">
-              ピボットテーブル
+            <h2 className="text-lg font-semibold mb-2 text-gray-700">
+              軸の選択
             </h2>
-            <ReactDataSheet
-              data={pivot_data.map((row) =>
-                row.map((cell) => ({ value: cell }))
-              )}
-              valueRenderer={(cell) => cell.value}
-              onCellsChanged={(changes) => {
-                const grid = pivot_data.map((row) => [...row]);
-                changes.forEach(({ cell, row, col, value }) => {
-                  grid[row][col] = value;
-                });
-                set_pivot_data(grid);
+            <div className="flex flex-col">
+              <label className="mr-2 text-gray-600">X軸:</label>
+              <select
+                value={x_axis}
+                onChange={(e) => set_x_axis(e.target.value)}
+                className="mb-2 p-1 border border-gray-300 rounded"
+              >
+                {render_options(headers)}
+              </select>
+
+              <label className="mr-2 text-gray-600">Y軸:</label>
+              <select
+                value={y_axis}
+                onChange={(e) => set_y_axis(e.target.value)}
+                className="mb-2 p-1 border border-gray-300 rounded"
+              >
+                {render_options(headers)}
+              </select>
+
+              <label className="mr-2 text-gray-600">凡例:</label>
+              <select
+                value={legend}
+                onChange={(e) => set_legend(e.target.value)}
+                className="p-1 border border-gray-300 rounded"
+              >
+                <option value="">なし</option>
+                {render_options(headers)}
+              </select>
+            </div>
+
+            <button
+              id="generate-pivot-button"
+              onClick={generate_pivot_table}
+              className="p-2 bg-blue-600 text-black rounded shadow"
+            >
+              ピボットテーブルを生成
+            </button>
+
+            {pivot_data.length > 0 && (
+              <div
+                id="pivot-table"
+                className="w-full bg-white p-4 rounded shadow-md mt-4"
+              >
+                <h2 className="text-lg font-bold mb-2 text-gray-700">
+                  ピボットテーブル
+                </h2>
+                <ReactDataSheet
+                  data={pivot_data.map((row) =>
+                    row.map((cell) => ({ value: cell }))
+                  )}
+                  valueRenderer={(cell) => cell.value}
+                  onCellsChanged={(changes) => {
+                    const grid = pivot_data.map((row) => [...row]);
+                    changes.forEach(({ cell, row, col, value }) => {
+                      grid[row][col] = value;
+                    });
+                    set_pivot_data(grid);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+          <div className="w-full mb-6 bg-white p-4 rounded shadow-md">
+            <h2 className="text-lg font-semibold mb-2 text-gray-700">
+              グラフ表示
+            </h2>
+            <Plot
+              data={
+                pivot_data.length > 1
+                  ? pivot_data[0].slice(1).map((header, index) => ({
+                      x: pivot_data.slice(1).map((row) => row[0]),
+                      y: pivot_data.slice(1).map((row) => row[index + 1]),
+                      type: "scatter",
+                      mode: "lines+markers",
+                      marker: { color: colors[index % colors.length] },
+                      name: header,
+                    }))
+                  : []
+              }
+              layout={{
+                width: 720,
+                height: 440,
+                title: "ピボットテーブルの折れ線グラフ",
               }}
             />
           </div>
-        )}
-
-        <div className="w-full mb-6 bg-white p-4 rounded shadow-md">
-          <h2 className="text-lg font-semibold mb-2 text-gray-700">
-            グラフ表示
-          </h2>
-          <Plot
-            data={
-              pivot_data.length > 1
-                ? pivot_data[0].slice(1).map((header, index) => ({
-                    x: pivot_data.slice(1).map((row) => row[0]),
-                    y: pivot_data.slice(1).map((row) => row[index + 1]),
-                    type: "scatter",
-                    mode: "lines+markers",
-                    marker: { color: colors[index % colors.length] },
-                    name: header,
-                  }))
-                : []
-            }
-            layout={{
-              width: 720,
-              height: 440,
-              title: "ピボットテーブルの折れ線グラフ",
-            }}
-          />
+          <button
+            id="copy-pivot-button"
+            onClick={copy_pivot_table}
+            className="mb-4 p-2 bg-yellow-600 text-black rounded shadow"
+          >
+            コピー
+          </button>
+          {copy_feedback && (
+            <div className="mt-2 text-green-500">{copy_feedback}</div>
+          )}
         </div>
-
-        <button
-          id="copy-pivot-button"
-          onClick={copy_pivot_table}
-          className="mb-4 p-2 bg-yellow-600 text-black rounded shadow"
-        >
-          コピー
-        </button>
-        {copy_feedback && (
-          <div className="mt-2 text-green-500">{copy_feedback}</div>
-        )}
       </div>
     </div>
   );
