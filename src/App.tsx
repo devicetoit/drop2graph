@@ -99,6 +99,10 @@ const App = () => {
     });
   };
 
+  const handle_button_click = () => {
+    document.getElementById("file-input")?.click();
+  };
+
   // ファイル変更時の処理
   const handle_file_change = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -112,9 +116,11 @@ const App = () => {
   // ドロップイベントの処理
   const handle_drop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const file = event.dataTransfer.files[0];
-    if (file) {
-      process_file(file);
+    const files = event.dataTransfer.files;
+    if (files) {
+      const names = Array.from(files).map((file) => file.name);
+      setFileNames(names);
+      Array.from(files).forEach((file) => process_file(file as File));
     }
   };
 
@@ -202,14 +208,21 @@ const App = () => {
           onDragOver={handle_drag_over}
         >
           <div className="w-9/12 bg-white rounded-lg border-2 border-dashed border-gray-300 p-4 flex flex-col items-center justify-center">
+            <button
+              onClick={handle_button_click}
+              className="p-2 bg-blue-600 text-black rounded shadow-sm mb-2"
+            >
+              ファイルを選択
+            </button>
+            <span className="text-gray-500">or drag and drop files here</span>
             <input
+              id="file-input"
               type="file"
               accept=".csv"
               onChange={handle_file_change}
-              className="p-2 border border-gray-300 rounded shadow-sm mb-2"
+              className="hidden"
               multiple
             />
-            <span className="text-gray-500">or drag and drop files here</span>
           </div>
         </div>
       </div>
