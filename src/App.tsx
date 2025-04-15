@@ -194,7 +194,7 @@ const App = () => {
   return (
     <div
       className="p-4 bg-gray-100 min-h-screen w-full"
-      onDrop={handle_drop}
+      //onDrop={handle_drop}
       onDragOver={handle_drag_over}
     >
       <div id="filter-ui" className="w-full bg-white p-4 rounded shadow-md">
