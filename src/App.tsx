@@ -197,7 +197,7 @@ const App = () => {
       //onDrop={handle_drop}
       onDragOver={handle_drag_over}
     >
-      <div id="filter-ui" className="w-full bg-white p-4 rounded shadow-md">
+      <div id="app-body" className="w-full bg-white p-4 rounded shadow-md">
         <h1 className="text-3xl font-bold mb-6 text-center text-blue-600">
           drop2graph
         </h1>
@@ -210,8 +210,12 @@ const App = () => {
           <div className="w-9/12 bg-white rounded-lg border-2 border-dashed border-gray-300 p-4 flex flex-col items-center justify-center">
             <button
               onClick={handle_button_click}
-              className="p-2 bg-blue-600 text-black rounded shadow-sm mb-2"
-            >
+              //className="p-2 bg-blue-600 text-black rounded shadow-sm mb-2"
+              className="w-40 h-16 text-white cursor-pointer outline-none 
+              border-none text-base text-center font-bold transition-all 
+              duration-300 ease-linear relative bg-[#0c0c0c] 
+              rounded-[10px] hover:bg-[#3838ff]"
+>
               ファイルを選択
             </button>
             <span className="text-gray-500">or drag and drop files here</span>
