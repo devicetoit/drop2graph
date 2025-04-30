@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>drop2graph</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-white">
+    <div class="flex">
+      <!-- Sidebar -->
+      <div
+        class="w-1/4 h-screen bg-gray-100 border-r border-gray-400 space-y-4"
+      >
+        <div class="bg-purple-300 text-center py-4">
+          <h1 class="text-2xl font-semibold text-blue-900">drop2graph</h1>
+          <p class="text-sm text-black">drag and drop files</p>
+        </div>
+        <!-- File List -->
+        <div class="space-y-1">
+          <h2 class="font-bold">ファイル</h2>
+          <table class="w-full break-all">
+            <thead class="bg-blue-800 text-white">
+              <tr>
+                <th class="p-2">id</th>
+                <th class="p-2">file</th>
+                <th class="p-2">label</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-2">1</td>
+                <td class="p-2">sample1.csv</td>
+                <td class="p-2">sample1</td>
+              </tr>
+              <tr>
+                <td class="p-2">2</td>
+                <td class="p-2">sample2.csv</td>
+                <td class="p-2">sample2</td>
+              </tr>
+              <tr>
+                <td class="p-2">3</td>
+                <td class="p-2">itemaa</td>
+                <td class="p-2">iteaaaaaaaaaaaaa</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <!-- Filter Settings -->
+        <div class="space-y-1">
+          <h2 class="font-bold">フィルタ設定</h2>
+          <div class="space-y-1 px-2">
+            <div class="flex items-center space-x-2">
+              <label class="w-32">category</label>
+              <select class="block w-full">
+                <option>全て</option>
+              </select>
+            </div>
+            <div class="flex items-center space-x-2">
+              <label class="w-32">x</label>
+              <select class="block w-full">
+                <option>全て</option>
+              </select>
+            </div>
+            <div class="flex items-center space-x-2">
+              <label class="w-32">y</label>
+              <select class="block w-full">
+                <option>全て</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="mt-4 bg-gray-300 p-2">clear</button>
+        </div>
+        <!-- Axis Settings -->
+        <div class="space-y-1">
+          <h2 class="font-bold">軸設定</h2>
+          <div class="space-y-1 px-2">
+            <div class="flex items-center space-x-2">
+              <label class="w-12">x軸</label>
+              <select class="block w-full">
+                <option>Voltage(V)</option>
+              </select>
+            </div>
+            <div class="flex items-center space-x-2">
+              <label class="w-12">y軸</label>
+              <select class="block w-full">
+                <option>Current(A)</option>
+              </select>
+            </div>
+            <div class="flex items-center space-x-2">
+              <label class="w-12">凡例</label>
+              <select class="block w-full">
+                <option>category</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Main Content -->
+      <div class="w-3/4 h-screen px-2">
+        <!-- タブ部分 -->
+        <div class="p-2">
+          <div class="flex text-lg font-bold space-x-2">
+            <div class="border-b-2">chart</div>
+            <div class="border-b">table</div>
+            <div class="border-b">aaa</div>
+          </div>
+        </div>
+
+        <div
+          class="mt-4 border border-black h-full flex justify-center items-center"
+        >
+          <button class="bg-black text-white p-4">ファイル選択</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

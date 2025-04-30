@@ -1,0 +1,4794 @@
+{
+  "name": "plot-area",
+  "type": "FRAME",
+  "width": 1010,
+  "height": 709.2222290039062,
+  "layoutMode": "VERTICAL",
+  "primaryAxisSizingMode": "AUTO",
+  "counterAxisSizingMode": "FIXED",
+  "primaryAxisAlignItems": "MIN",
+  "counterAxisAlignItems": "MIN",
+  "itemSpacing": 30,
+  "fills": [
+    {
+      "type": "SOLID",
+      "opacity": 1,
+      "color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1,
+        "hex": "#ffffff"
+      }
+    }
+  ],
+  "strokes": [
+    {
+      "type": "SOLID",
+      "opacity": 1,
+      "color": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1,
+        "hex": "#000000"
+      }
+    }
+  ],
+  "strokeWeight": 1,
+  "strokeAlign": "INSIDE",
+  "strokeCap": "NONE",
+  "strokeJoin": "MITER",
+  "children": [
+    {
+      "name": "Frame 11",
+      "type": "FRAME",
+      "width": 257,
+      "height": 62,
+      "layoutMode": "VERTICAL",
+      "primaryAxisSizingMode": "AUTO",
+      "counterAxisSizingMode": "AUTO",
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN",
+      "paddingLeft": 10,
+      "paddingRight": 10,
+      "paddingTop": 10,
+      "paddingBottom": 10,
+      "itemSpacing": 10,
+      "strokeWeight": 1,
+      "strokeAlign": "INSIDE",
+      "strokeCap": "NONE",
+      "strokeJoin": "MITER",
+      "children": [
+        {
+          "name": "Tabs",
+          "type": "FRAME",
+          "width": 237,
+          "height": 42,
+          "layoutMode": "HORIZONTAL",
+          "primaryAxisSizingMode": "FIXED",
+          "counterAxisSizingMode": "AUTO",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "MIN",
+          "strokeWeight": "Symbol(figma.mixed)",
+          "strokeAlign": "INSIDE",
+          "strokeCap": "NONE",
+          "strokeJoin": "MITER",
+          "variables": {
+            "strokeBottomWeight": {
+              "name": "Variable #348:268",
+              "fullName": "Variable #348:268",
+              "notFound": true
+            }
+          },
+          "strokeBottomWeight": {
+            "name": "Variable #348:268",
+            "fullName": "Variable #348:268",
+            "notFound": true
+          },
+          "children": [
+            {
+              "name": "Tab",
+              "type": "INSTANCE",
+              "componentProperties": {
+                "Label#157:36": {
+                  "value": "chart",
+                  "type": "TEXT",
+                  "displayValue": "chart"
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "displayValue": "Default"
+                },
+                "Active": {
+                  "value": "On",
+                  "type": "VARIANT",
+                  "displayValue": "On"
+                }
+              },
+              "width": 87,
+              "height": 42,
+              "topLeftRadius": {
+                "name": "Radius/100",
+                "fullName": "Radius/100"
+              },
+              "topRightRadius": {
+                "name": "Radius/100",
+                "fullName": "Radius/100"
+              },
+              "bottomLeftRadius": 0,
+              "bottomRightRadius": 0,
+              "layoutMode": "HORIZONTAL",
+              "primaryAxisSizingMode": "AUTO",
+              "counterAxisSizingMode": "AUTO",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "paddingLeft": {
+                "name": "Space/300",
+                "fullName": "Space/300",
+                "actualValue": 12
+              },
+              "paddingRight": {
+                "name": "Space/300",
+                "fullName": "Space/300",
+                "actualValue": 12
+              },
+              "paddingTop": {
+                "name": "Space/100",
+                "fullName": "Space/100",
+                "actualValue": 4
+              },
+              "paddingBottom": {
+                "name": "Space/100",
+                "fullName": "Space/100",
+                "actualValue": 4
+              },
+              "strokes": [
+                {
+                  "name": "Border/Neutral/Default",
+                  "fullName": "Border/Neutral/Default",
+                  "actualValue": {
+                    "type": "SOLID",
+                    "opacity": 1,
+                    "color": {
+                      "r": 0.18869711458683014,
+                      "g": 0.18869711458683014,
+                      "b": 0.18869711458683014,
+                      "a": 1,
+                      "hex": "#303030"
+                    }
+                  }
+                }
+              ],
+              "strokeWeight": "Symbol(figma.mixed)",
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "variables": {
+                "paddingLeft": {
+                  "name": "Space/300",
+                  "fullName": "Space/300",
+                  "actualValue": 12
+                },
+                "paddingTop": {
+                  "name": "Space/100",
+                  "fullName": "Space/100",
+                  "actualValue": 4
+                },
+                "paddingRight": {
+                  "name": "Space/300",
+                  "fullName": "Space/300",
+                  "actualValue": 12
+                },
+                "paddingBottom": {
+                  "name": "Space/100",
+                  "fullName": "Space/100",
+                  "actualValue": 4
+                },
+                "topLeftRadius": {
+                  "name": "Radius/100",
+                  "fullName": "Radius/100"
+                },
+                "topRightRadius": {
+                  "name": "Radius/100",
+                  "fullName": "Radius/100"
+                },
+                "strokeBottomWeight": {
+                  "name": "Stroke/Border",
+                  "fullName": "Stroke/Border"
+                },
+                "strokes": [
+                  {
+                    "name": "Border/Neutral/Default",
+                    "fullName": "Border/Neutral/Default",
+                    "actualValue": {
+                      "type": "SOLID",
+                      "opacity": 1,
+                      "color": {
+                        "r": 0.18869711458683014,
+                        "g": 0.18869711458683014,
+                        "b": 0.18869711458683014,
+                        "a": 1,
+                        "hex": "#303030"
+                      }
+                    }
+                  }
+                ]
+              },
+              "strokeBottomWeight": {
+                "name": "Stroke/Border",
+                "fullName": "Stroke/Border"
+              },
+              "mainComponent": {
+                "name": "State=Default, Active=On"
+              },
+              "children": [
+                {
+                  "name": "label",
+                  "type": "TEXT",
+                  "width": 63,
+                  "height": 34,
+                  "fills": [
+                    {
+                      "name": "Text/Neutral/Default",
+                      "fullName": "Text/Neutral/Default",
+                      "actualValue": {
+                        "type": "SOLID",
+                        "opacity": 1,
+                        "color": {
+                          "r": 0.18869711458683014,
+                          "g": 0.18869711458683014,
+                          "b": 0.18869711458683014,
+                          "a": 1,
+                          "hex": "#303030"
+                        }
+                      }
+                    }
+                  ],
+                  "strokeWeight": 1,
+                  "strokeAlign": "OUTSIDE",
+                  "strokeCap": "NONE",
+                  "strokeJoin": "MITER",
+                  "variables": {
+                    "fills": [
+                      {
+                        "name": "Text/Neutral/Default",
+                        "fullName": "Text/Neutral/Default",
+                        "actualValue": {
+                          "type": "SOLID",
+                          "opacity": 1,
+                          "color": {
+                            "r": 0.18869711458683014,
+                            "g": 0.18869711458683014,
+                            "b": 0.18869711458683014,
+                            "a": 1,
+                            "hex": "#303030"
+                          }
+                        }
+                      }
+                    ],
+                    "fontFamily": [
+                      {
+                        "name": "Body/Font Family",
+                        "fullName": "Body/Font Family"
+                      }
+                    ]
+                  },
+                  "fontFamily": [
+                    {
+                      "name": "Body/Font Family",
+                      "fullName": "Body/Font Family"
+                    }
+                  ],
+                  "characters": "chart",
+                  "fontSize": 24,
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Bold"
+                  },
+                  "fontWeight": 700,
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PERCENT",
+                    "value": 139.9999976158142
+                  },
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "textCase": "ORIGINAL",
+                  "textDecoration": "NONE"
+                }
+              ]
+            },
+            {
+              "name": "Tab",
+              "type": "INSTANCE",
+              "componentProperties": {
+                "Label#157:36": {
+                  "value": "table",
+                  "type": "TEXT",
+                  "displayValue": "table"
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "displayValue": "Default"
+                },
+                "Active": {
+                  "value": "Off",
+                  "type": "VARIANT",
+                  "displayValue": "Off"
+                }
+              },
+              "width": 84,
+              "height": 42,
+              "topLeftRadius": {
+                "name": "Radius/100",
+                "fullName": "Radius/100"
+              },
+              "topRightRadius": {
+                "name": "Radius/100",
+                "fullName": "Radius/100"
+              },
+              "bottomLeftRadius": 0,
+              "bottomRightRadius": 0,
+              "layoutMode": "HORIZONTAL",
+              "primaryAxisSizingMode": "AUTO",
+              "counterAxisSizingMode": "AUTO",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "paddingLeft": {
+                "name": "Space/300",
+                "fullName": "Space/300",
+                "actualValue": 12
+              },
+              "paddingRight": {
+                "name": "Space/300",
+                "fullName": "Space/300",
+                "actualValue": 12
+              },
+              "paddingTop": {
+                "name": "Space/100",
+                "fullName": "Space/100",
+                "actualValue": 4
+              },
+              "paddingBottom": {
+                "name": "Space/100",
+                "fullName": "Space/100",
+                "actualValue": 4
+              },
+              "strokes": [
+                {
+                  "name": "Border/Neutral/tertiary",
+                  "fullName": "Border/Neutral/tertiary",
+                  "actualValue": {
+                    "type": "SOLID",
+                    "opacity": 1,
+                    "color": {
+                      "r": 0.6961822509765625,
+                      "g": 0.6961822509765625,
+                      "b": 0.6961822509765625,
+                      "a": 1,
+                      "hex": "#b2b2b2"
+                    }
+                  }
+                }
+              ],
+              "strokeWeight": "Symbol(figma.mixed)",
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "variables": {
+                "paddingLeft": {
+                  "name": "Space/300",
+                  "fullName": "Space/300",
+                  "actualValue": 12
+                },
+                "paddingTop": {
+                  "name": "Space/100",
+                  "fullName": "Space/100",
+                  "actualValue": 4
+                },
+                "paddingRight": {
+                  "name": "Space/300",
+                  "fullName": "Space/300",
+                  "actualValue": 12
+                },
+                "paddingBottom": {
+                  "name": "Space/100",
+                  "fullName": "Space/100",
+                  "actualValue": 4
+                },
+                "topLeftRadius": {
+                  "name": "Radius/100",
+                  "fullName": "Radius/100"
+                },
+                "topRightRadius": {
+                  "name": "Radius/100",
+                  "fullName": "Radius/100"
+                },
+                "strokeBottomWeight": {
+                  "name": "Stroke/Border",
+                  "fullName": "Stroke/Border"
+                },
+                "strokes": [
+                  {
+                    "name": "Border/Neutral/tertiary",
+                    "fullName": "Border/Neutral/tertiary",
+                    "actualValue": {
+                      "type": "SOLID",
+                      "opacity": 1,
+                      "color": {
+                        "r": 0.6961822509765625,
+                        "g": 0.6961822509765625,
+                        "b": 0.6961822509765625,
+                        "a": 1,
+                        "hex": "#b2b2b2"
+                      }
+                    }
+                  }
+                ]
+              },
+              "strokeBottomWeight": {
+                "name": "Stroke/Border",
+                "fullName": "Stroke/Border"
+              },
+              "mainComponent": {
+                "name": "State=Default, Active=Off"
+              },
+              "children": [
+                {
+                  "name": "label",
+                  "type": "TEXT",
+                  "width": 60,
+                  "height": 34,
+                  "fills": [
+                    {
+                      "name": "Text/Neutral/Tertiary",
+                      "fullName": "Text/Neutral/Tertiary",
+                      "actualValue": {
+                        "type": "SOLID",
+                        "opacity": 1,
+                        "color": {
+                          "r": 0.4628731310367584,
+                          "g": 0.4628731310367584,
+                          "b": 0.4628731310367584,
+                          "a": 1,
+                          "hex": "#767676"
+                        }
+                      }
+                    }
+                  ],
+                  "strokeWeight": 1,
+                  "strokeAlign": "OUTSIDE",
+                  "strokeCap": "NONE",
+                  "strokeJoin": "MITER",
+                  "variables": {
+                    "fills": [
+                      {
+                        "name": "Text/Neutral/Tertiary",
+                        "fullName": "Text/Neutral/Tertiary",
+                        "actualValue": {
+                          "type": "SOLID",
+                          "opacity": 1,
+                          "color": {
+                            "r": 0.4628731310367584,
+                            "g": 0.4628731310367584,
+                            "b": 0.4628731310367584,
+                            "a": 1,
+                            "hex": "#767676"
+                          }
+                        }
+                      }
+                    ],
+                    "fontFamily": [
+                      {
+                        "name": "Body/Font Family",
+                        "fullName": "Body/Font Family"
+                      }
+                    ]
+                  },
+                  "fontFamily": [
+                    {
+                      "name": "Body/Font Family",
+                      "fullName": "Body/Font Family"
+                    }
+                  ],
+                  "characters": "table",
+                  "fontSize": 24,
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Bold"
+                  },
+                  "fontWeight": 700,
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PERCENT",
+                    "value": 139.9999976158142
+                  },
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "textCase": "ORIGINAL",
+                  "textDecoration": "NONE"
+                }
+              ]
+            },
+            {
+              "name": "Tab",
+              "type": "INSTANCE",
+              "componentProperties": {
+                "Label#157:36": {
+                  "value": "aaa",
+                  "type": "TEXT",
+                  "displayValue": "aaa"
+                },
+                "State": {
+                  "value": "Default",
+                  "type": "VARIANT",
+                  "displayValue": "Default"
+                },
+                "Active": {
+                  "value": "Off",
+                  "type": "VARIANT",
+                  "displayValue": "Off"
+                }
+              },
+              "width": 66,
+              "height": 42,
+              "topLeftRadius": {
+                "name": "Radius/100",
+                "fullName": "Radius/100"
+              },
+              "topRightRadius": {
+                "name": "Radius/100",
+                "fullName": "Radius/100"
+              },
+              "bottomLeftRadius": 0,
+              "bottomRightRadius": 0,
+              "layoutMode": "HORIZONTAL",
+              "primaryAxisSizingMode": "AUTO",
+              "counterAxisSizingMode": "AUTO",
+              "primaryAxisAlignItems": "CENTER",
+              "counterAxisAlignItems": "CENTER",
+              "paddingLeft": {
+                "name": "Space/300",
+                "fullName": "Space/300",
+                "actualValue": 12
+              },
+              "paddingRight": {
+                "name": "Space/300",
+                "fullName": "Space/300",
+                "actualValue": 12
+              },
+              "paddingTop": {
+                "name": "Space/100",
+                "fullName": "Space/100",
+                "actualValue": 4
+              },
+              "paddingBottom": {
+                "name": "Space/100",
+                "fullName": "Space/100",
+                "actualValue": 4
+              },
+              "strokes": [
+                {
+                  "name": "Border/Neutral/tertiary",
+                  "fullName": "Border/Neutral/tertiary",
+                  "actualValue": {
+                    "type": "SOLID",
+                    "opacity": 1,
+                    "color": {
+                      "r": 0.6961822509765625,
+                      "g": 0.6961822509765625,
+                      "b": 0.6961822509765625,
+                      "a": 1,
+                      "hex": "#b2b2b2"
+                    }
+                  }
+                }
+              ],
+              "strokeWeight": "Symbol(figma.mixed)",
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "variables": {
+                "paddingLeft": {
+                  "name": "Space/300",
+                  "fullName": "Space/300",
+                  "actualValue": 12
+                },
+                "paddingTop": {
+                  "name": "Space/100",
+                  "fullName": "Space/100",
+                  "actualValue": 4
+                },
+                "paddingRight": {
+                  "name": "Space/300",
+                  "fullName": "Space/300",
+                  "actualValue": 12
+                },
+                "paddingBottom": {
+                  "name": "Space/100",
+                  "fullName": "Space/100",
+                  "actualValue": 4
+                },
+                "topLeftRadius": {
+                  "name": "Radius/100",
+                  "fullName": "Radius/100"
+                },
+                "topRightRadius": {
+                  "name": "Radius/100",
+                  "fullName": "Radius/100"
+                },
+                "strokeBottomWeight": {
+                  "name": "Stroke/Border",
+                  "fullName": "Stroke/Border"
+                },
+                "strokes": [
+                  {
+                    "name": "Border/Neutral/tertiary",
+                    "fullName": "Border/Neutral/tertiary",
+                    "actualValue": {
+                      "type": "SOLID",
+                      "opacity": 1,
+                      "color": {
+                        "r": 0.6961822509765625,
+                        "g": 0.6961822509765625,
+                        "b": 0.6961822509765625,
+                        "a": 1,
+                        "hex": "#b2b2b2"
+                      }
+                    }
+                  }
+                ]
+              },
+              "strokeBottomWeight": {
+                "name": "Stroke/Border",
+                "fullName": "Stroke/Border"
+              },
+              "mainComponent": {
+                "name": "State=Default, Active=Off"
+              },
+              "children": [
+                {
+                  "name": "label",
+                  "type": "TEXT",
+                  "width": 42,
+                  "height": 34,
+                  "fills": [
+                    {
+                      "name": "Text/Neutral/Tertiary",
+                      "fullName": "Text/Neutral/Tertiary",
+                      "actualValue": {
+                        "type": "SOLID",
+                        "opacity": 1,
+                        "color": {
+                          "r": 0.4628731310367584,
+                          "g": 0.4628731310367584,
+                          "b": 0.4628731310367584,
+                          "a": 1,
+                          "hex": "#767676"
+                        }
+                      }
+                    }
+                  ],
+                  "strokeWeight": 1,
+                  "strokeAlign": "OUTSIDE",
+                  "strokeCap": "NONE",
+                  "strokeJoin": "MITER",
+                  "variables": {
+                    "fills": [
+                      {
+                        "name": "Text/Neutral/Tertiary",
+                        "fullName": "Text/Neutral/Tertiary",
+                        "actualValue": {
+                          "type": "SOLID",
+                          "opacity": 1,
+                          "color": {
+                            "r": 0.4628731310367584,
+                            "g": 0.4628731310367584,
+                            "b": 0.4628731310367584,
+                            "a": 1,
+                            "hex": "#767676"
+                          }
+                        }
+                      }
+                    ],
+                    "fontFamily": [
+                      {
+                        "name": "Body/Font Family",
+                        "fullName": "Body/Font Family"
+                      }
+                    ]
+                  },
+                  "fontFamily": [
+                    {
+                      "name": "Body/Font Family",
+                      "fullName": "Body/Font Family"
+                    }
+                  ],
+                  "characters": "aaa",
+                  "fontSize": 24,
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Bold"
+                  },
+                  "fontWeight": 700,
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "PERCENT",
+                    "value": 139.9999976158142
+                  },
+                  "textAlignHorizontal": "LEFT",
+                  "textAlignVertical": "TOP",
+                  "textAutoResize": "WIDTH_AND_HEIGHT",
+                  "textCase": "ORIGINAL",
+                  "textDecoration": "NONE"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Frame 9",
+      "type": "FRAME",
+      "width": 1010,
+      "height": 617.2222290039062,
+      "layoutMode": "VERTICAL",
+      "primaryAxisSizingMode": "AUTO",
+      "counterAxisSizingMode": "FIXED",
+      "primaryAxisAlignItems": "MIN",
+      "counterAxisAlignItems": "MIN",
+      "strokeWeight": 1,
+      "strokeAlign": "INSIDE",
+      "strokeCap": "NONE",
+      "strokeJoin": "MITER",
+      "children": [
+        {
+          "name": "graph 1",
+          "type": "RECTANGLE",
+          "width": 1010,
+          "height": 617.2222290039062,
+          "fills": [
+            {
+              "type": "IMAGE",
+              "opacity": 1,
+              "imageHash": "96f140d226ec6987004a12475e9d6141d6d38e90",
+              "scaleMode": "FILL",
+              "imageTransform": [
+                [
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0
+                ]
+              ]
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "strokeCap": "NONE",
+          "strokeJoin": "MITER"
+        },
+        {
+          "name": "select_file-ui",
+          "type": "FRAME",
+          "width": 1010,
+          "height": 164,
+          "layoutMode": "VERTICAL",
+          "primaryAxisSizingMode": "AUTO",
+          "counterAxisSizingMode": "AUTO",
+          "primaryAxisAlignItems": "MIN",
+          "counterAxisAlignItems": "CENTER",
+          "paddingLeft": 162,
+          "paddingRight": 162,
+          "paddingTop": 23,
+          "paddingBottom": 23,
+          "itemSpacing": 35,
+          "strokes": [
+            {
+              "type": "SOLID",
+              "opacity": 1,
+              "color": {
+                "r": 0,
+                "g": 0,
+                "b": 0,
+                "a": 1,
+                "hex": "#000000"
+              }
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "INSIDE",
+          "strokeCap": "NONE",
+          "strokeJoin": "MITER",
+          "children": [
+            {
+              "name": "btn_selectfiles",
+              "type": "FRAME",
+              "width": 251,
+              "height": 65,
+              "layoutMode": "NONE",
+              "primaryAxisSizingMode": "AUTO",
+              "counterAxisSizingMode": "FIXED",
+              "primaryAxisAlignItems": "MIN",
+              "counterAxisAlignItems": "MIN",
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "opacity": 1,
+                  "color": {
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1,
+                    "hex": "#000000"
+                  }
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeAlign": "INSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "children": [
+                {
+                  "name": "ファイル選択",
+                  "type": "TEXT",
+                  "width": 251,
+                  "height": 65,
+                  "fills": [
+                    {
+                      "type": "SOLID",
+                      "opacity": 1,
+                      "color": {
+                        "r": 1,
+                        "g": 1,
+                        "b": 1,
+                        "a": 1,
+                        "hex": "#ffffff"
+                      }
+                    }
+                  ],
+                  "strokeWeight": 1,
+                  "strokeAlign": "OUTSIDE",
+                  "strokeCap": "NONE",
+                  "strokeJoin": "MITER",
+                  "characters": "ファイル選択",
+                  "fontSize": 32,
+                  "fontName": {
+                    "family": "Inter",
+                    "style": "Regular"
+                  },
+                  "fontWeight": 400,
+                  "letterSpacing": {
+                    "unit": "PERCENT",
+                    "value": 0
+                  },
+                  "lineHeight": {
+                    "unit": "AUTO"
+                  },
+                  "textAlignHorizontal": "CENTER",
+                  "textAlignVertical": "CENTER",
+                  "textAutoResize": "NONE",
+                  "textCase": "ORIGINAL",
+                  "textDecoration": "NONE"
+                }
+              ]
+            },
+            {
+              "name": "or drag and drop files here",
+              "type": "TEXT",
+              "width": 686,
+              "height": 18,
+              "fills": [
+                {
+                  "type": "SOLID",
+                  "opacity": 1,
+                  "color": {
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 1,
+                    "hex": "#000000"
+                  }
+                }
+              ],
+              "strokeWeight": 1,
+              "strokeAlign": "OUTSIDE",
+              "strokeCap": "NONE",
+              "strokeJoin": "MITER",
+              "characters": "or drag and drop files here",
+              "fontSize": 15,
+              "fontName": {
+                "family": "Inter",
+                "style": "Regular"
+              },
+              "fontWeight": 400,
+              "letterSpacing": {
+                "unit": "PERCENT",
+                "value": 0
+              },
+              "lineHeight": {
+                "unit": "AUTO"
+              },
+              "textAlignHorizontal": "CENTER",
+              "textAlignVertical": "CENTER",
+              "textAutoResize": "HEIGHT",
+              "textCase": "ORIGINAL",
+              "textDecoration": "NONE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Button",
+      "type": "INSTANCE",
+      "componentProperties": {
+        "Icon Start#4:192": {
+          "value": "38:13025",
+          "type": "INSTANCE_SWAP",
+          "preferredValues": [
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            }
+          ],
+          "displayValue": "38:13025"
+        },
+        "Has Icon End#4:64": {
+          "value": false,
+          "type": "BOOLEAN",
+          "displayValue": false
+        },
+        "Icon End#4:0": {
+          "value": "38:13038",
+          "type": "INSTANCE_SWAP",
+          "preferredValues": [
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            },
+            {
+              "type": "COMPONENT"
+            }
+          ],
+          "displayValue": "38:13038"
+        },
+        "Has Icon Start#4:128": {
+          "value": false,
+          "type": "BOOLEAN",
+          "displayValue": false
+        },
+        "Label#2:0": {
+          "value": "Copy",
+          "type": "TEXT",
+          "displayValue": "Copy"
+        },
+        "Variant": {
+          "value": "Primary",
+          "type": "VARIANT",
+          "displayValue": "Primary"
+        },
+        "State": {
+          "value": "Default",
+          "type": "VARIANT",
+          "displayValue": "Default"
+        },
+        "Size": {
+          "value": "Medium",
+          "type": "VARIANT",
+          "displayValue": "Medium"
+        }
+      },
+      "width": 64,
+      "height": 40,
+      "cornerRadius": 8,
+      "layoutMode": "HORIZONTAL",
+      "primaryAxisSizingMode": "AUTO",
+      "counterAxisSizingMode": "AUTO",
+      "primaryAxisAlignItems": "CENTER",
+      "counterAxisAlignItems": "CENTER",
+      "paddingLeft": {
+        "name": "Space/300",
+        "fullName": "Space/300",
+        "actualValue": 12
+      },
+      "paddingRight": {
+        "name": "Space/300",
+        "fullName": "Space/300",
+        "actualValue": 12
+      },
+      "paddingTop": {
+        "name": "Space/300",
+        "fullName": "Space/300",
+        "actualValue": 12
+      },
+      "paddingBottom": {
+        "name": "Space/300",
+        "fullName": "Space/300",
+        "actualValue": 12
+      },
+      "itemSpacing": {
+        "name": "Space/200",
+        "fullName": "Space/200",
+        "actualValue": 8
+      },
+      "fills": [
+        {
+          "name": "Background/Brand/Default",
+          "fullName": "Background/Brand/Default",
+          "actualValue": {
+            "type": "SOLID",
+            "opacity": 1,
+            "color": {
+              "r": 0.1725490242242813,
+              "g": 0.1725490242242813,
+              "b": 0.1725490242242813,
+              "a": 1,
+              "hex": "#2c2c2c"
+            }
+          }
+        }
+      ],
+      "strokes": [
+        {
+          "name": "Border/Brand/Default",
+          "fullName": "Border/Brand/Default",
+          "actualValue": {
+            "type": "SOLID",
+            "opacity": 1,
+            "color": {
+              "r": 0.1725490242242813,
+              "g": 0.1725490242242813,
+              "b": 0.1725490242242813,
+              "a": 1,
+              "hex": "#2c2c2c"
+            }
+          }
+        }
+      ],
+      "strokeWeight": 1,
+      "strokeAlign": "INSIDE",
+      "strokeCap": "ROUND",
+      "strokeJoin": "MITER",
+      "variables": {
+        "itemSpacing": {
+          "name": "Space/200",
+          "fullName": "Space/200",
+          "actualValue": 8
+        },
+        "paddingLeft": {
+          "name": "Space/300",
+          "fullName": "Space/300",
+          "actualValue": 12
+        },
+        "paddingTop": {
+          "name": "Space/300",
+          "fullName": "Space/300",
+          "actualValue": 12
+        },
+        "paddingRight": {
+          "name": "Space/300",
+          "fullName": "Space/300",
+          "actualValue": 12
+        },
+        "paddingBottom": {
+          "name": "Space/300",
+          "fullName": "Space/300",
+          "actualValue": 12
+        },
+        "topLeftRadius": {
+          "name": "Radius/200",
+          "fullName": "Radius/200"
+        },
+        "topRightRadius": {
+          "name": "Radius/200",
+          "fullName": "Radius/200"
+        },
+        "bottomLeftRadius": {
+          "name": "Radius/200",
+          "fullName": "Radius/200"
+        },
+        "bottomRightRadius": {
+          "name": "Radius/200",
+          "fullName": "Radius/200"
+        },
+        "strokeTopWeight": {
+          "name": "Stroke/Border",
+          "fullName": "Stroke/Border"
+        },
+        "strokeBottomWeight": {
+          "name": "Stroke/Border",
+          "fullName": "Stroke/Border"
+        },
+        "strokeLeftWeight": {
+          "name": "Stroke/Border",
+          "fullName": "Stroke/Border"
+        },
+        "strokeRightWeight": {
+          "name": "Stroke/Border",
+          "fullName": "Stroke/Border"
+        },
+        "fills": [
+          {
+            "name": "Background/Brand/Default",
+            "fullName": "Background/Brand/Default",
+            "actualValue": {
+              "type": "SOLID",
+              "opacity": 1,
+              "color": {
+                "r": 0.1725490242242813,
+                "g": 0.1725490242242813,
+                "b": 0.1725490242242813,
+                "a": 1,
+                "hex": "#2c2c2c"
+              }
+            }
+          }
+        ],
+        "strokes": [
+          {
+            "name": "Border/Brand/Default",
+            "fullName": "Border/Brand/Default",
+            "actualValue": {
+              "type": "SOLID",
+              "opacity": 1,
+              "color": {
+                "r": 0.1725490242242813,
+                "g": 0.1725490242242813,
+                "b": 0.1725490242242813,
+                "a": 1,
+                "hex": "#2c2c2c"
+              }
+            }
+          }
+        ]
+      },
+      "topLeftRadius": {
+        "name": "Radius/200",
+        "fullName": "Radius/200"
+      },
+      "topRightRadius": {
+        "name": "Radius/200",
+        "fullName": "Radius/200"
+      },
+      "bottomLeftRadius": {
+        "name": "Radius/200",
+        "fullName": "Radius/200"
+      },
+      "bottomRightRadius": {
+        "name": "Radius/200",
+        "fullName": "Radius/200"
+      },
+      "strokeTopWeight": {
+        "name": "Stroke/Border",
+        "fullName": "Stroke/Border"
+      },
+      "strokeBottomWeight": {
+        "name": "Stroke/Border",
+        "fullName": "Stroke/Border"
+      },
+      "strokeLeftWeight": {
+        "name": "Stroke/Border",
+        "fullName": "Stroke/Border"
+      },
+      "strokeRightWeight": {
+        "name": "Stroke/Border",
+        "fullName": "Stroke/Border"
+      },
+      "mainComponent": {
+        "name": "Variant=Primary, State=Default, Size=Medium"
+      },
+      "children": [
+        {
+          "name": "Star",
+          "type": "INSTANCE",
+          "skippedByOptimize": true
+        },
+        {
+          "name": "Button",
+          "type": "TEXT",
+          "width": 40,
+          "height": 16,
+          "fills": [
+            {
+              "name": "Text/Brand/On Brand",
+              "fullName": "Text/Brand/On Brand",
+              "actualValue": {
+                "type": "SOLID",
+                "opacity": 1,
+                "color": {
+                  "r": 0.9607843160629272,
+                  "g": 0.9607843160629272,
+                  "b": 0.9607843160629272,
+                  "a": 1,
+                  "hex": "#f5f5f5"
+                }
+              }
+            }
+          ],
+          "strokeWeight": 1,
+          "strokeAlign": "OUTSIDE",
+          "strokeCap": "ROUND",
+          "strokeJoin": "MITER",
+          "textStyle": {
+            "name": "Single Line/Body Base",
+            "fullName": "[Library] Single Line/Body Base",
+            "description": "Used for any text element where you need 100% line height. For example, an input field, a label.",
+            "remote": true
+          },
+          "variables": {
+            "fills": [
+              {
+                "name": "Text/Brand/On Brand",
+                "fullName": "Text/Brand/On Brand",
+                "actualValue": {
+                  "type": "SOLID",
+                  "opacity": 1,
+                  "color": {
+                    "r": 0.9607843160629272,
+                    "g": 0.9607843160629272,
+                    "b": 0.9607843160629272,
+                    "a": 1,
+                    "hex": "#f5f5f5"
+                  }
+                }
+              }
+            ],
+            "fontSize": [
+              {
+                "name": "Body/Size Medium",
+                "fullName": "Body/Size Medium"
+              }
+            ],
+            "fontFamily": [
+              {
+                "name": "Body/Font Family",
+                "fullName": "Body/Font Family"
+              }
+            ],
+            "fontWeight": [
+              {
+                "name": "Body/Font Weight Regular",
+                "fullName": "Body/Font Weight Regular"
+              }
+            ]
+          },
+          "fontSize": 16,
+          "fontFamily": [
+            {
+              "name": "Body/Font Family",
+              "fullName": "Body/Font Family"
+            }
+          ],
+          "fontWeight": 400,
+          "characters": "Copy",
+          "fontName": {
+            "family": "Inter",
+            "style": "Regular"
+          },
+          "letterSpacing": {
+            "unit": "PERCENT",
+            "value": 0
+          },
+          "lineHeight": {
+            "unit": "PERCENT",
+            "value": 100
+          },
+          "textAlignHorizontal": "LEFT",
+          "textAlignVertical": "TOP",
+          "textAutoResize": "WIDTH_AND_HEIGHT",
+          "textCase": "ORIGINAL",
+          "textDecoration": "NONE",
+          "textStyleName": "Text Style cd8fb789..."
+        },
+        {
+          "name": "X",
+          "type": "INSTANCE",
+          "skippedByOptimize": true
+        }
+      ]
+    }
+  ],
+  "textContent": [
+    {
+      "name": "label",
+      "text": "chart",
+      "path": "plot-area/Frame 11/Tabs/Tab/label",
+      "nodeType": "TEXT"
+    },
+    {
+      "name": "label",
+      "text": "table",
+      "path": "plot-area/Frame 11/Tabs/Tab/label",
+      "nodeType": "TEXT"
+    },
+    {
+      "name": "label",
+      "text": "aaa",
+      "path": "plot-area/Frame 11/Tabs/Tab/label",
+      "nodeType": "TEXT"
+    },
+    {
+      "name": "ファイル選択",
+      "text": "ファイル選択",
+      "path": "plot-area/Frame 9/select_file-ui/btn_selectfiles/ファイル選択",
+      "nodeType": "TEXT"
+    },
+    {
+      "name": "or drag and drop files here",
+      "text": "or drag and drop files here",
+      "path": "plot-area/Frame 9/select_file-ui/or drag and drop files here",
+      "nodeType": "TEXT"
+    },
+    {
+      "name": "Button",
+      "text": "Copy",
+      "path": "plot-area/Button/Button",
+      "nodeType": "TEXT"
+    }
+  ]
+}
