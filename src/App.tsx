@@ -40,6 +40,7 @@ const App = () => {
   const [pivot_data, set_pivot_data] = useState<any[][]>([]);
   const [filters, set_filters] = useState<{ [key: string]: string }>({});
   const [copy_feedback, set_copy_feedback] = useState<string>("");
+  const [tab_active, set_tab_active] = useState<string>("");
 
   // 初期データの設定
   useEffect(() => {
@@ -47,6 +48,7 @@ const App = () => {
     set_filtered_data(sample_data);
     set_headers(Object.keys(sample_data[0]));
     initialize_axes(sample_data);
+    set_tab_active("chart");
   }, []);
 
   // 軸の初期化
@@ -111,6 +113,12 @@ const App = () => {
       setFileNames(names);
       Array.from(files).forEach((file) => process_file(file));
     }
+  };
+
+  // タブクリック時の処理
+
+  const handle_tab_click = (tabname: string) => () => {
+    set_tab_active(tabname);
   };
 
   // ドロップイベントの処理
@@ -239,10 +247,7 @@ const App = () => {
             <thead className="bg-blue-800 text-white">
               <tr>
                 {headers.map((header, index) => (
-                  <th
-                    key={index}
-                    className="p-2 border-b text-center"
-                  >
+                  <th key={index} className="p-2 border-b text-center">
                     {header}
                   </th>
                 ))}
@@ -365,13 +370,22 @@ const App = () => {
         {/* タブ部分 */}
         <div className="p-2">
           <div className="flex text-lg font-bold space-x-2">
-            <div className="border-b-2">chart</div>
-            <div className="border-b">table</div>
-            <div className="border-b">aaa</div>
+          <button className="border-b-2" onClick={handle_tab_click("chart")}>
+              chart
+            </button>
+            <button className="border-b-2" onClick={handle_tab_click("table")}>
+              table
+            </button>
+            <button className="border-b-2" onClick={handle_tab_click("aaa")}>
+              aaa
+            </button>
+
           </div>
         </div>
 
         <div className="flex-1 w-full">
+          {tab_active == "chart" &&
+          
           <Plot
             useResizeHandler
             style={{ width: "100%", height: "100%" }}
@@ -392,7 +406,7 @@ const App = () => {
               title: "ピボットテーブルの折れ線グラフ",
             }}
           />
-
+}
           {pivot_data.length > 0 && (
             <div
               id="pivot-table"
@@ -414,7 +428,8 @@ const App = () => {
                   set_pivot_data(grid);
                 }}
               />
-            </div>
+
+              </div>
           )}
         </div>
       </div>
