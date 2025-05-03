@@ -202,7 +202,7 @@ const App = () => {
   return (
     <div className="flex" onDrop={handle_drop} onDragOver={handle_drag_over}>
       {/* Sidebar */}
-      <div className="w-1/4 bg-gray-100 border-r border-gray-400 space-y-4">
+      <div className="w-1/4 bg-gray-100 border-r border-gray-400 space-y-4 h-screen overflow-y-auto">
         <div className="bg-purple-300 text-center py-4">
           <h1 className="text-2xl font-semibold text-blue-900">drop2graph</h1>
           <p className="text-sm text-black">drag and drop files</p>
@@ -240,31 +240,62 @@ const App = () => {
         </div>
 
         {/* Data List */}
-
         <div className="space-y-1">
+          <details className="group mb-4 border border-gray-300 rounded">
+            {/* 折り畳み用ヘッダー */}
+            <summary
+              className="
+      flex justify-between items-center
+      p-2 bg-gray-100 cursor-pointer
+      select-none
+    "
+            >
           <h2 className="font-bold">データ</h2>
-          <table id="data-table" className="w-full break-all">
-            <thead className="bg-blue-800 text-white">
-              <tr>
-                {headers.map((header, index) => (
-                  <th key={index} className="p-2 border-b text-center">
-                    {header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filtered_data.map((row, index) => (
-                <tr key={index} className="hover:bg-gray-100">
-                  {headers.map((header, i) => (
-                    <td key={i} className="p-2 border px-4 text-gray-700">
-                      {row[header]}
-                    </td>
+          {/* 矢印アイコンは group-open で回転 */}
+              <svg
+                className="
+        w-4 h-4 transform transition-transform duration-200
+        group-open:rotate-90
+      "
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </summary>
+
+            {/* 折り畳まれる内容 */}
+            <div className="p-2">
+              <table id="data-table" className="w-full break-all">
+                <thead className="bg-blue-800 text-white">
+                  <tr>
+                    {headers.map((header, index) => (
+                      <th key={index} className="p-2 border-b text-center">
+                        {header}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered_data.map((row, rowIndex) => (
+                    <tr key={rowIndex} className="hover:bg-gray-100">
+                      {headers.map((header, i) => (
+                        <td key={i} className="p-2 border px-4 text-gray-700">
+                          {row[header]}
+                        </td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                </tbody>
+              </table>
+            </div>
+          </details>
         </div>
         {/* Filter Settings */}
         <div id="filter-ui" className="space-y-1">
@@ -370,7 +401,7 @@ const App = () => {
         {/* タブ部分 */}
         <div className="p-2">
           <div className="flex text-lg font-bold space-x-2">
-          <button className="border-b-2" onClick={handle_tab_click("chart")}>
+            <button className="border-b-2" onClick={handle_tab_click("chart")}>
               chart
             </button>
             <button className="border-b-2" onClick={handle_tab_click("table")}>
@@ -379,34 +410,32 @@ const App = () => {
             <button className="border-b-2" onClick={handle_tab_click("aaa")}>
               aaa
             </button>
-
           </div>
         </div>
 
         <div className="flex-1 w-full">
-          {tab_active == "chart" &&
-          
-          <Plot
-            useResizeHandler
-            style={{ width: "100%", height: "100%" }}
-            data={
-              pivot_data.length > 1
-                ? pivot_data[0].slice(1).map((header, index) => ({
-                    x: pivot_data.slice(1).map((row) => row[0]),
-                    y: pivot_data.slice(1).map((row) => row[index + 1]),
-                    type: "scatter",
-                    mode: "lines+markers",
-                    marker: { color: colors[index % colors.length] },
-                    name: header,
-                  }))
-                : []
-            }
-            layout={{
-              autosize: true,
-              title: "ピボットテーブルの折れ線グラフ",
-            }}
-          />
-}
+          {tab_active == "chart" && (
+            <Plot
+              useResizeHandler
+              style={{ width: "100%", height: "100%" }}
+              data={
+                pivot_data.length > 1
+                  ? pivot_data[0].slice(1).map((header, index) => ({
+                      x: pivot_data.slice(1).map((row) => row[0]),
+                      y: pivot_data.slice(1).map((row) => row[index + 1]),
+                      type: "scatter",
+                      mode: "lines+markers",
+                      marker: { color: colors[index % colors.length] },
+                      name: header,
+                    }))
+                  : []
+              }
+              layout={{
+                autosize: true,
+                title: "ピボットテーブルの折れ線グラフ",
+              }}
+            />
+          )}
           {pivot_data.length > 0 && (
             <div
               id="pivot-table"
@@ -428,8 +457,7 @@ const App = () => {
                   set_pivot_data(grid);
                 }}
               />
-
-              </div>
+            </div>
           )}
         </div>
       </div>
