@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Plot from "react-plotly.js";
-import Papa from "papaparse";
+import Papa, { parse } from "papaparse";
 import ReactDataSheet from "react-datasheet";
 import "react-datasheet/lib/react-datasheet.css";
 
@@ -14,24 +14,14 @@ const sample_data = [
 ];
 
 // グラフの色設定
-const colors = [
-  "blue",
-  "red",
-  "green",
-  "orange",
-  "purple",
-  "brown",
-  "pink",
-  "yellow",
-  "cyan",
-  "magenta",
-  "lime",
-  "teal",
-];
+const colors = ["blue", "red", "green", "orange", "purple", "brown", "pink"];
+
 const App = () => {
   // ステートの初期化
-  const [fileNames, setFileNames] = useState<string[]>([]);
+  const [file_names, set_file_names] = useState<string[]>([]);
+  const [file_labels, set_file_labels] = useState<string[]>([]);
   const [data, set_data] = useState<any[]>([]);
+  const [merged_data, set_merged_data] = useState<any[]>([]);
   const [filtered_data, set_filtered_data] = useState<any[]>([]);
   const [headers, set_headers] = useState<string[]>([]);
   const [x_axis, set_x_axis] = useState<string>("");
@@ -45,8 +35,9 @@ const App = () => {
   // 初期データの設定
   useEffect(() => {
     set_data(sample_data);
+    set_merged_data(sample_data);
     set_filtered_data(sample_data);
-    set_headers(Object.keys(sample_data[0]));
+    set_headers(["id_file", ...Object.keys(sample_data[0])]);
     initialize_axes(sample_data);
     set_tab_active("chart");
   }, []);
@@ -68,30 +59,6 @@ const App = () => {
     }
   };
 
-  // ファイルの処理
-  const process_file = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const text = e.target?.result as string;
-      const parsed_data = Papa.parse(text, {
-        header: true,
-        dynamicTyping: true,
-      });
-      // 空欄の行を除外
-      parsed_data.data = parsed_data.data.filter((row: any) =>
-        Object.values(row).some((value) => value !== null && value !== "")
-      );
-
-      set_data(parsed_data.data);
-      set_filtered_data(parsed_data.data);
-      set_headers(parsed_data.meta.fields || []);
-      if (parsed_data.meta.fields && parsed_data.meta.fields.length > 0) {
-        initialize_axes(parsed_data.data);
-      }
-    };
-    reader.readAsText(file);
-  };
-
   // ピボットテーブルのコピー
   const copy_pivot_table = () => {
     const text = pivot_data.map((row) => row.join("\t")).join("\n");
@@ -101,35 +68,41 @@ const App = () => {
     });
   };
 
-  const handle_button_click = () => {
-    document.getElementById("file-input")?.click();
-  };
-
-  // ファイル変更時の処理
-  const handle_file_change = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (files) {
-      const names = Array.from(files).map((file) => file.name);
-      setFileNames(names);
-      Array.from(files).forEach((file) => process_file(file));
-    }
-  };
+  //  const handle_button_click = () => {
+  //    document.getElementById("file-input")?.click();
+  //  };
 
   // タブクリック時の処理
-
-  const handle_tab_click = (tabname: string) => () => {
-    set_tab_active(tabname);
+  const handle_tab_click = (tab_name: string) => () => {
+    set_tab_active(tab_name);
   };
 
   // ドロップイベントの処理
   const handle_drop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const files = event.dataTransfer.files;
-    if (files) {
-      const names = Array.from(files).map((file) => file.name);
-      setFileNames(names);
-      Array.from(files).forEach((file) => process_file(file as File));
+    const dropped_files = event.dataTransfer.files;
+    const dropped_names: string[] = [];
+    const dropped_labels: string[] = [];
+    for (let i = 0; i < dropped_files.length; i++) {
+      dropped_names.push(dropped_files[i].name);
+      const base = dropped_names[i].replace(/\.[^/.]+$/, "");
+      dropped_labels.push(base);
     }
+    const merged_names = Array.from(new Set([...file_names, ...dropped_names]));
+    const merged_labels = Array.from(
+      new Set([...file_labels, ...dropped_labels])
+    );
+    set_file_names(merged_names);
+    set_file_labels(merged_labels);
+    Array.from(dropped_files).forEach((file, idx) =>
+      process_file(file as File, file_names.length + idx + 1)
+    );
+  };
+
+  const handleLabelChange = (index: number, value: string) => {
+    const newLabels = [...file_labels];
+    newLabels[index] = value;
+    set_file_labels(newLabels);
   };
 
   // ドラッグオーバーイベントの処理
@@ -137,13 +110,39 @@ const App = () => {
     event.preventDefault();
   };
 
-  // オプションのレンダリング
-  const render_options = (headers: string[]) => {
-    return headers.map((header, index) => (
-      <option key={index} value={header}>
-        {header}
-      </option>
-    ));
+  // 工事中 ファイルの処理
+  const process_file = (file: File, id_file: number) => {
+    if (file_names.includes(file.name)) {
+    } else {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target?.result as string;
+        const parsed_data = Papa.parse(text, {
+          header: true,
+          dynamicTyping: true,
+          skipEmptyLines: true,
+        });
+
+        // 工事中。ラベルをデータテーブルに追加したい。既存データに「id_file」列を先頭に追加したうえでマージ
+        const rawRows = parsed_data.data as any[];
+        const with_id = rawRows.map((row) => ({
+          id_file: id_file,
+          ...row,
+        }));
+
+        //      set_data((prev) => [...prev, ...with_id]);
+        set_merged_data((prev) => [...prev, ...with_id]);
+        const dropped_fields = parsed_data.meta.fields || [];
+        const merged_fields = Array.from(new Set([...headers, ...dropped_fields]));
+
+        set_headers(merged_fields);
+
+        if (dropped_fields.length > 0) {
+          initialize_axes(with_id);
+        }
+      };
+      reader.readAsText(file);
+    }
   };
 
   // ピボットテーブルの生成
@@ -159,7 +158,7 @@ const App = () => {
     });
 
     const pivot_headers = legend
-      ? Array.from(new Set(data.map((row) => row[legend])))
+      ? Array.from(new Set(filtered_data.map((row) => row[legend])))
       : [""];
     const pivot_rows = Object.keys(pivot).map((row_key) => {
       const row = [row_key];
@@ -174,7 +173,7 @@ const App = () => {
 
   // フィルタの適用
   const apply_filters = () => {
-    const filtered = data.filter(
+    const filtered = merged_data.filter(
       (row) =>
         Object.entries(filters).every(
           ([key, value]) => row[key] === value || value === ""
@@ -186,7 +185,7 @@ const App = () => {
   // フィルタのクリア
   const clear_filters = () => {
     set_filters({});
-    set_filtered_data(data);
+    set_filtered_data(merged_data);
   };
 
   // フィルタオプションのレンダリング
@@ -195,6 +194,15 @@ const App = () => {
     return unique_values.map((value, index) => (
       <option key={index} value={value}>
         {value}
+      </option>
+    ));
+  };
+
+  // 軸オプションのレンダリング
+  const render_axis_options = (headers: string[]) => {
+    return headers.map((header, index) => (
+      <option key={index} value={header}>
+        {header}
       </option>
     ));
   };
@@ -211,7 +219,7 @@ const App = () => {
 
         <div className="space-y-1">
           <h2 className="font-bold">ファイル</h2>
-          <table className="w-full break-all">
+          <table id="file_list" className="w-full break-all">
             <thead className="bg-blue-800 text-white text-center">
               <tr>
                 <th className="border-b p-2">id</th>
@@ -220,21 +228,20 @@ const App = () => {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td className="border-b p-2">1</td>
-                <td className="border-b p-2">sample1.csv</td>
-                <td className="border-b p-2">sample1</td>
-              </tr>
-              <tr>
-                <td className="border-b p-2">2</td>
-                <td className="border-b p-2">sample2.csv</td>
-                <td className="border-b p-2">sample2</td>
-              </tr>
-              <tr>
-                <td className="border-b p-2">3</td>
-                <td className="border-b p-2">itemaa</td>
-                <td className="border-b p-2">iteaaaaaaaaaaaaa</td>
-              </tr>
+              {file_names.map((fileName, index) => (
+                <tr key={index}>
+                  <td className="border-b p-2">{index + 1}</td>
+                  <td className="border-b p-2">{fileName}</td>
+                  <td className="border-b p-2">
+                    <input
+                      type="text"
+                      value={file_labels[index]}
+                      onChange={(e) => handleLabelChange(index, e.target.value)}
+                      className="w-full p-1 border rounded"
+                    />
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -250,8 +257,8 @@ const App = () => {
       select-none
     "
             >
-          <h2 className="font-bold">データ</h2>
-          {/* 矢印アイコンは group-open で回転 */}
+              <h2 className="font-bold">データ</h2>
+              {/* 矢印アイコンは group-open で回転 */}
               <svg
                 className="
         w-4 h-4 transform transition-transform duration-200
@@ -283,7 +290,7 @@ const App = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered_data.map((row, rowIndex) => (
+                  {merged_data.map((row, rowIndex) => (
                     <tr key={rowIndex} className="hover:bg-gray-100">
                       {headers.map((header, i) => (
                         <td key={i} className="p-2 border px-4 text-gray-700">
@@ -348,7 +355,7 @@ const App = () => {
               className="block w-full"
             >
               <option>Voltage(V)</option>
-              {render_options(headers)}
+              {render_axis_options(headers)}
             </select>
           </div>
 
@@ -360,7 +367,7 @@ const App = () => {
               className="block w-full"
             >
               <option>Current(A)</option>
-              {render_options(headers)}
+              {render_axis_options(headers)}
             </select>
           </div>
 
@@ -372,7 +379,7 @@ const App = () => {
               className="block w-full"
             >
               <option value="">なし</option>
-              {render_options(headers)}
+              {render_axis_options(headers)}
             </select>
           </div>
           <button
