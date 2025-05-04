@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import Plot from "react-plotly.js";
-import Papa, { parse } from "papaparse";
+import Papa from "papaparse";
 import ReactDataSheet from "react-datasheet";
 import "react-datasheet/lib/react-datasheet.css";
 
@@ -20,7 +20,6 @@ const App = () => {
   // ステートの初期化
   const [file_names, set_file_names] = useState<string[]>([]);
   const [file_labels, set_file_labels] = useState<string[]>([]);
-  const [data, set_data] = useState<any[]>([]);
   const [merged_data, set_merged_data] = useState<any[]>([]);
   const [filtered_data, set_filtered_data] = useState<any[]>([]);
   const [headers, set_headers] = useState<string[]>([]);
@@ -34,13 +33,25 @@ const App = () => {
 
   // 初期データの設定
   useEffect(() => {
-    set_data(sample_data);
-    set_merged_data(sample_data);
-    set_filtered_data(sample_data);
-    set_headers(["id_file", ...Object.keys(sample_data[0])]);
-    initialize_axes(sample_data);
+    set_headers(["id_file"]);
     set_tab_active("chart");
+    const sample_parsed_data: ParseResult<any> = {
+      data: sample_data,
+      meta: { fields: Object.keys(sample_data[0]) },
+    };
+    merge_data(sample_parsed_data, 0);
   }, []);
+
+  // データをマージしてステートに反映する関数
+  const merge_data = (add_data: Papa.ParseResult<any>, id_file: number) => {
+    const rawRows = add_data.data as any[];
+    const with_id = rawRows.map((row) => ({ id_file, ...row }));
+    const dropped_fields = add_data.meta.fields || [];
+    const merged_fields = Array.from(new Set([...headers, ...dropped_fields]));
+    set_merged_data((prev) => [...prev, ...with_id]);
+    set_headers(merged_fields);
+    initialize_axes(with_id);
+  };
 
   // 軸の初期化
   const initialize_axes = (data: any[]) => {
@@ -122,24 +133,7 @@ const App = () => {
           dynamicTyping: true,
           skipEmptyLines: true,
         });
-
-        // 工事中。ラベルをデータテーブルに追加したい。既存データに「id_file」列を先頭に追加したうえでマージ
-        const rawRows = parsed_data.data as any[];
-        const with_id = rawRows.map((row) => ({
-          id_file: id_file,
-          ...row,
-        }));
-
-        //      set_data((prev) => [...prev, ...with_id]);
-        set_merged_data((prev) => [...prev, ...with_id]);
-        const dropped_fields = parsed_data.meta.fields || [];
-        const merged_fields = Array.from(new Set([...headers, ...dropped_fields]));
-
-        set_headers(merged_fields);
-
-        if (dropped_fields.length > 0) {
-          initialize_axes(with_id);
-        }
+        merge_data(parsed_data, id_file);
       };
       reader.readAsText(file);
     }
@@ -190,7 +184,9 @@ const App = () => {
 
   // フィルタオプションのレンダリング
   const render_filter_options = (header: string) => {
-    const unique_values = Array.from(new Set(data.map((row) => row[header])));
+    const unique_values = Array.from(
+      new Set(merged_data.map((row) => row[header]))
+    );
     return unique_values.map((value, index) => (
       <option key={index} value={value}>
         {value}
@@ -443,7 +439,7 @@ const App = () => {
               }}
             />
           )}
-          {pivot_data.length > 0 && (
+          {tab_active == "table" && (
             <div
               id="pivot-table"
               className="w-full bg-white p-4 rounded shadow-md mt-4"
