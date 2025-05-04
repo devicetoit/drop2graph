@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+//import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Plot from "react-plotly.js";
 import Papa from "papaparse";
 import ReactDataSheet from "react-datasheet";
@@ -16,45 +17,31 @@ const sample_data = [
 // グラフの色設定
 const colors = ["blue", "red", "green", "orange", "purple", "brown", "pink"];
 
+// レコードのキーが文字列、値が文字列・数値・真偽値・null の CSV 行データ型
+type CsvRow = Record<string, string | number | boolean | null>;
+
 const App = () => {
   // ステートの初期化
   const [file_names, set_file_names] = useState<string[]>([]);
   const [file_labels, set_file_labels] = useState<string[]>([]);
-  const [merged_data, set_merged_data] = useState<any[]>([]);
-  const [filtered_data, set_filtered_data] = useState<any[]>([]);
+  const [merged_data, set_merged_data] = useState<CsvRow[]>([]);
+  const [filtered_data, set_filtered_data] = useState<CsvRow[]>([]);
+
   const [headers, set_headers] = useState<string[]>([]);
   const [x_axis, set_x_axis] = useState<string>("");
   const [y_axis, set_y_axis] = useState<string>("");
   const [legend, set_legend] = useState<string>("");
-  const [pivot_data, set_pivot_data] = useState<any[][]>([]);
+  //const [pivot_data, set_pivot_data] = useState<any[][]>([]);
+  const [pivot_data, set_pivot_data] = useState<(string | number)[][]>([]);
+
   const [filters, set_filters] = useState<{ [key: string]: string }>({});
   const [copy_feedback, set_copy_feedback] = useState<string>("");
   const [tab_active, set_tab_active] = useState<string>("");
 
-  // 初期データの設定
-  useEffect(() => {
-    set_headers(["id_file"]);
-    set_tab_active("chart");
-    const sample_parsed_data: ParseResult<any> = {
-      data: sample_data,
-      meta: { fields: Object.keys(sample_data[0]) },
-    };
-    merge_data(sample_parsed_data, 0);
-  }, []);
-
-  // データをマージしてステートに反映する関数
-  const merge_data = (add_data: Papa.ParseResult<any>, id_file: number) => {
-    const rawRows = add_data.data as any[];
-    const with_id = rawRows.map((row) => ({ id_file, ...row }));
-    const dropped_fields = add_data.meta.fields || [];
-    const merged_fields = Array.from(new Set([...headers, ...dropped_fields]));
-    set_merged_data((prev) => [...prev, ...with_id]);
-    set_headers(merged_fields);
-    initialize_axes(with_id);
-  };
-
   // 軸の初期化
-  const initialize_axes = (data: any[]) => {
+  //const initialize_axes = (data: any[]) => {
+  //const initialize_axes = (data: CsvRow[]) => {
+  const initialize_axes = useCallback((data: CsvRow[]) => {
     const first_row = data[0];
     const numeric_columns = Object.keys(first_row).filter(
       (key) => typeof first_row[key] === "number"
@@ -68,7 +55,49 @@ const App = () => {
       );
       set_legend(remaining_columns[0] || "");
     }
-  };
+    //  };
+  }, []);
+
+  // データをマージしてステートに反映する関数
+  //  const merge_data = (add_data: Papa.ParseResult<any>, id_file: number) => {
+
+  //  const merge_data = (add_data: Papa.ParseResult<CsvRow>, id_file: number) => {
+  const merge_data = useCallback(
+    (add_data: Papa.ParseResult<CsvRow>, id_file: number) => {
+      //const rawRows = add_data.data as any[];
+      const rawRows = add_data.data;
+      const with_id = rawRows.map((row) => ({ id_file, ...row }));
+      const dropped_fields = add_data.meta.fields || [];
+      const merged_fields = Array.from(
+        new Set([...headers, ...dropped_fields])
+      );
+      set_merged_data((prev) => [...prev, ...with_id]);
+      set_headers(merged_fields);
+      initialize_axes(with_id);
+      //  };
+    },
+    [headers, initialize_axes]
+  );
+
+  // 初期データの設定
+  useEffect(() => {
+    set_headers(["id_file"]);
+    set_tab_active("chart");
+    //const sample_parsed_data: ParseResult<any> = {
+    const sample_parsed_data: Papa.ParseResult<CsvRow> = {
+      data: sample_data,
+      errors: [], // 追加
+      meta: {
+        fields: Object.keys(sample_data[0]),
+        delimiter: ",", // 追加
+        linebreak: "\n", // 追加
+        aborted: false, // 追加
+        truncated: false, // 追加
+        cursor: 0, // 追加
+      },
+    };
+    merge_data(sample_parsed_data, 0);
+  }, [merge_data]);
 
   // ピボットテーブルのコピー
   const copy_pivot_table = () => {
@@ -123,12 +152,14 @@ const App = () => {
 
   // 工事中 ファイルの処理
   const process_file = (file: File, id_file: number) => {
-    if (file_names.includes(file.name)) {
-    } else {
+    if (!file_names.includes(file.name)) {
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target?.result as string;
-        const parsed_data = Papa.parse(text, {
+        //const parsed_data = Papa.parse(text, {
+
+        // <CsvRow> ジェネリックで型を指定
+        const parsed_data = Papa.parse<CsvRow>(text, {
           header: true,
           dynamicTyping: true,
           skipEmptyLines: true,
@@ -141,7 +172,9 @@ const App = () => {
 
   // ピボットテーブルの生成
   const generate_pivot_table = () => {
-    const pivot: any = {};
+    //const pivot: any = {};
+    const pivot: Record<string, Record<string, number>> = {};
+
     filtered_data.forEach((row) => {
       const row_key = row[x_axis];
       const col_key = legend ? row[legend] : "";
@@ -454,7 +487,7 @@ const App = () => {
                 valueRenderer={(cell) => cell.value}
                 onCellsChanged={(changes) => {
                   const grid = pivot_data.map((row) => [...row]);
-                  changes.forEach(({ cell, row, col, value }) => {
+                  changes.forEach(({ row, col, value }) => {
                     grid[row][col] = value;
                   });
                   set_pivot_data(grid);
