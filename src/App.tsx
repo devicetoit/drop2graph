@@ -26,27 +26,22 @@ const App = () => {
   const [file_labels, set_file_labels] = useState<string[]>([]);
   const [merged_data, set_merged_data] = useState<CsvRow[]>([]);
   const [filtered_data, set_filtered_data] = useState<CsvRow[]>([]);
-
   const [headers, set_headers] = useState<string[]>([]);
   const [x_axis, set_x_axis] = useState<string>("");
   const [y_axis, set_y_axis] = useState<string>("");
   const [legend, set_legend] = useState<string>("");
-  //const [pivot_data, set_pivot_data] = useState<any[][]>([]);
   const [pivot_data, set_pivot_data] = useState<(string | number)[][]>([]);
-
   const [filters, set_filters] = useState<{ [key: string]: string }>({});
   const [copy_feedback, set_copy_feedback] = useState<string>("");
   const [tab_active, set_tab_active] = useState<string>("");
 
   // 軸の初期化
-  //const initialize_axes = (data: any[]) => {
   //const initialize_axes = (data: CsvRow[]) => {
   const initialize_axes = useCallback((data: CsvRow[]) => {
     const first_row = data[0];
     const numeric_columns = Object.keys(first_row).filter(
       (key) => typeof first_row[key] === "number"
     );
-
     if (numeric_columns.length >= 2) {
       set_x_axis(numeric_columns[0]);
       set_y_axis(numeric_columns[1]);
@@ -59,45 +54,39 @@ const App = () => {
   }, []);
 
   // データをマージしてステートに反映する関数
-  //  const merge_data = (add_data: Papa.ParseResult<any>, id_file: number) => {
-
   //  const merge_data = (add_data: Papa.ParseResult<CsvRow>, id_file: number) => {
+
   const merge_data = useCallback(
-    (add_data: Papa.ParseResult<CsvRow>, id_file: number) => {
-      //const rawRows = add_data.data as any[];
-      const rawRows = add_data.data;
-      const with_id = rawRows.map((row) => ({ id_file, ...row }));
-      const dropped_fields = add_data.meta.fields || [];
-      const merged_fields = Array.from(
-        new Set([...headers, ...dropped_fields])
-      );
-      set_merged_data((prev) => [...prev, ...with_id]);
-      set_headers(merged_fields);
-      initialize_axes(with_id);
-      //  };
+    //    (add_data: Papa.ParseResult<CsvRow>, id_file: number) => {
+    (add_data: CsvRow[], id_file: number): CsvRow[] => {
+      const with_id = add_data.map((row) => ({ id_file, ...row }));
+      console.log(merged_data);
+      const merged_d = [...merged_data, ...with_id];
+      //const merged_d = (prev: CsvRow[]): CsvRow[] => [...prev, ...with_id];
+      return merged_d;
     },
-    [headers, initialize_axes]
+    []
+  );
+
+  const reload_states = useCallback(
+    (with_id: CsvRow[]) => {
+      const with_id_fields = Object.keys(with_id[0] || {});
+      set_merged_data((prev) => [...prev, ...with_id]);
+      //set_merged_data(with_id);
+      console.log(with_id);
+      console.log(merged_data);
+      set_headers(with_id_fields);
+      initialize_axes(with_id);
+    },
+    [initialize_axes]
   );
 
   // 初期データの設定
   useEffect(() => {
     set_headers(["id_file"]);
     set_tab_active("chart");
-    //const sample_parsed_data: ParseResult<any> = {
-    const sample_parsed_data: Papa.ParseResult<CsvRow> = {
-      data: sample_data,
-      errors: [], // 追加
-      meta: {
-        fields: Object.keys(sample_data[0]),
-        delimiter: ",", // 追加
-        linebreak: "\n", // 追加
-        aborted: false, // 追加
-        truncated: false, // 追加
-        cursor: 0, // 追加
-      },
-    };
-    merge_data(sample_parsed_data, 0);
-  }, [merge_data]);
+    reload_states(sample_data);
+  }, []);
 
   // ピボットテーブルのコピー
   const copy_pivot_table = () => {
@@ -164,7 +153,8 @@ const App = () => {
           dynamicTyping: true,
           skipEmptyLines: true,
         });
-        merge_data(parsed_data, id_file);
+        const dd = merge_data(parsed_data.data, id_file);
+        reload_states(dd);
       };
       reader.readAsText(file);
     }
@@ -172,9 +162,7 @@ const App = () => {
 
   // ピボットテーブルの生成
   const generate_pivot_table = () => {
-    //const pivot: any = {};
     const pivot: Record<string, Record<string, number>> = {};
-
     filtered_data.forEach((row) => {
       const row_key = row[x_axis];
       const col_key = legend ? row[legend] : "";
