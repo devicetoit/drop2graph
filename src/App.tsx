@@ -1,4 +1,5 @@
-//import { useState, useEffect } from "react";
+import React, { useMemo } from "react";
+import { useTable } from "@tanstack/react-table";
 import { useState, useEffect, useCallback } from "react";
 import Plot from "react-plotly.js";
 import Papa from "papaparse";
@@ -164,12 +165,12 @@ const App = () => {
   const generate_pivot_table = () => {
     const pivot: Record<string, Record<string, number>> = {};
     filtered_data.forEach((row) => {
-      const row_key = row[x_axis];
-      const col_key = legend ? row[legend] : "";
+      const row_key = String(row[x_axis]);
+      const col_key = String(legend ? row[legend] : "");
       if (!pivot[row_key]) {
-        pivot[row_key] = {};
+            pivot[row_key] = {};
       }
-      pivot[row_key][col_key] = row[y_axis];
+      pivot[row_key][col_key] = (row[y_axis]);
     });
 
     const pivot_headers = legend
