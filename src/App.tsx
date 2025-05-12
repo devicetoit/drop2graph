@@ -15,7 +15,7 @@ const sample_data = [
   { category: "C", x: 5, y: 50 },
 ];
 
-// グラフの色設定
+// グラフの色設定test
 const colors = ["blue", "red", "green", "orange", "purple", "brown", "pink"];
 
 // レコードのキーが文字列、値が文字列・数値・真偽値・null の CSV 行データ型
