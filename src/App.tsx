@@ -1,10 +1,12 @@
 import React, { useMemo } from "react";
-import { useTable } from "@tanstack/react-table";
+//import { useTable } from "@tanstack/react-table";
 import { useState, useEffect, useCallback } from "react";
 import Plot from "react-plotly.js";
 import Papa from "papaparse";
 import ReactDataSheet from "react-datasheet";
 import "react-datasheet/lib/react-datasheet.css";
+
+import PivotTable from "./components/PivotTable";
 
 // サンプルデータの定義
 const sample_data = [
@@ -168,9 +170,9 @@ const App = () => {
       const row_key = String(row[x_axis]);
       const col_key = String(legend ? row[legend] : "");
       if (!pivot[row_key]) {
-            pivot[row_key] = {};
+        pivot[row_key] = {};
       }
-      pivot[row_key][col_key] = (row[y_axis]);
+      pivot[row_key][col_key] = row[y_axis];
     });
 
     const pivot_headers = legend
@@ -436,6 +438,11 @@ const App = () => {
               aaa
             </button>
           </div>
+        </div>
+
+        <div>
+          <p>aaaaaaaa</p>
+          <PivotTable salesData={merged_data} columns={headers} />
         </div>
 
         <div className="flex-1 w-full">
