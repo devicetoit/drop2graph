@@ -416,7 +416,7 @@ const App = () => {
                       type: "scatter",
                       mode: "lines+markers",
                       marker: { color: colors[index % colors.length] },
-                      name: header,
+                      name: String(header),
                     }))
                   : []
               }
