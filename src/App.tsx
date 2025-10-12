@@ -18,6 +18,7 @@ const App = () => {
   const [y_axis, set_y_axis] = useState<string>("");
   const [legend, set_legend] = useState<string>("");
   const [copy_feedback, set_copy_feedback] = useState<string>("");
+  const [parse_errors, set_parse_errors] = useState<string[]>([]);
   const [tab_active, set_tab_active] = useState<string>("");
 
   // Internal keys not to use as axes by default
@@ -153,9 +154,18 @@ const App = () => {
         dynamicTyping: true,
         skipEmptyLines: true,
       });
+      if (parsed.errors && parsed.errors.length) {
+        set_parse_errors((prev) => [
+          ...prev,
+          ...parsed.errors.map((err) => `${file.name}: ${err.message} (row: ${err.row ?? "-"})`),
+        ]);
+      }
       const base = file.name.replace(/\.[^/.]+$/, "");
       const with_id = parsed.data.map((row) => ({ id_file, label: base, ...row }));
       set_merged_data((prev) => [...prev, ...with_id]);
+    };
+    reader.onerror = () => {
+      set_parse_errors((prev) => [...prev, `${file.name}: failed to read file`]);
     };
     reader.readAsText(file);
   };
@@ -217,6 +227,26 @@ const App = () => {
             </tbody>
           </table>
         </div>
+
+        {/* Parse Errors */}
+        {parse_errors.length > 0 && (
+          <div className="mx-2 p-2 bg-red-100 border border-red-300 rounded text-red-800">
+            <div className="flex justify-between items-center mb-1">
+              <span className="font-bold">CSV Parse Errors</span>
+              <button
+                className="text-sm underline"
+                onClick={() => set_parse_errors([])}
+              >
+                Clear
+              </button>
+            </div>
+            <ul className="list-disc pl-5 space-y-1 max-h-40 overflow-auto">
+              {parse_errors.map((m, i) => (
+                <li key={i}>{m}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Data List */}
         <div className="space-y-1">
