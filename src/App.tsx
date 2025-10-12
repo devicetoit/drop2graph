@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import Plot from "react-plotly.js";
 import Papa from "papaparse";
 
@@ -20,6 +20,7 @@ const App = () => {
   const [copy_feedback, set_copy_feedback] = useState<string>("");
   const [parse_errors, set_parse_errors] = useState<string[]>([]);
   const [tab_active, set_tab_active] = useState<string>("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Internal keys not to use as axes by default
   const internalKeys = useMemo(() => new Set(["id_file", "label"]), []);
@@ -112,31 +113,43 @@ const App = () => {
     );
   };
 
+  // Shared import routine used by drop and file input
+  const import_files = (files: FileList) => {
+    const existing = new Set(file_names);
+    const toImport: File[] = [];
+    const newNames: string[] = [];
+    const newLabels: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      if (existing.has(f.name)) continue;
+      existing.add(f.name);
+      toImport.push(f);
+      newNames.push(f.name);
+      newLabels.push(f.name.replace(/\.[^/.]+$/, ""));
+    }
+    if (newNames.length) set_file_names((prev) => [...prev, ...newNames]);
+    if (newLabels.length) set_file_labels((prev) => [...prev, ...newLabels]);
+    let id = next_file_id;
+    toImport.forEach((file) => {
+      process_file(file, id);
+      id += 1;
+    });
+    if (id !== next_file_id) set_next_file_id(id);
+  };
+
   // Handle drop files
   const handle_drop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const dropped_files = event.dataTransfer.files;
-    const dropped_names: string[] = [];
-    const dropped_labels: string[] = [];
-    for (let i = 0; i < dropped_files.length; i++) {
-      const name = dropped_files[i].name;
-      dropped_names.push(name);
-      const base = name.replace(/\.[^/.]+$/, "");
-      dropped_labels.push(base);
+    import_files(event.dataTransfer.files);
+  };
+
+  // Handle file input selection
+  const handle_file_select = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      import_files(e.target.files);
+      // allow selecting the same file again later
+      e.target.value = "";
     }
-    const existing = new Set(file_names);
-    const new_names = dropped_names.filter((n) => !existing.has(n));
-    const new_labels = dropped_labels.filter((_, i) => !existing.has(dropped_names[i]));
-    set_file_names((prev) => [...prev, ...new_names]);
-    set_file_labels((prev) => [...prev, ...new_labels]);
-    let id = next_file_id;
-    Array.from(dropped_files).forEach((file) => {
-      if (!existing.has(file.name)) {
-        process_file(file as File, id);
-        id += 1;
-      }
-    });
-    set_next_file_id(id);
   };
 
   // Drag over handler
@@ -190,42 +203,61 @@ const App = () => {
   };
 
   return (
-    <div className="flex" onDrop={handle_drop} onDragOver={handle_drag_over}>
+    <div className="flex flex-col md:flex-row" onDrop={handle_drop} onDragOver={handle_drag_over}>
       {/* Sidebar */}
-      <div className="w-1/4 bg-gray-100 border-r border-gray-400 space-y-4 h-screen overflow-y-auto">
-        <div className="bg-purple-300 text-center py-4">
+      <div className="w-full md:w-1/3 lg:w-1/4 bg-gray-100 md:border-r border-b md:border-b-0 border-gray-400 space-y-4 md:h-screen h-auto overflow-y-auto">
+        <div className="bg-purple-300 text-center py-4 px-2">
           <h1 className="text-2xl font-semibold text-blue-900">drop2graph</h1>
           <p className="text-sm text-black">Drag and drop CSV files</p>
+          <div className="mt-2">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="px-3 py-1 rounded bg-blue-600 text-white shadow hover:bg-blue-700 active:bg-blue-800"
+            >
+              Upload CSV
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv,text/csv"
+              multiple
+              className="hidden"
+              onChange={handle_file_select}
+            />
+          </div>
         </div>
         {/* File List */}
 
-        <div className="space-y-1">
+        <div className="space-y-1 px-2">
           <h2 className="font-bold">Files</h2>
-          <table id="file_list" className="w-full break-all">
-            <thead className="bg-blue-800 text-white text-center">
-              <tr>
-                <th className="border-b p-2">id</th>
-                <th className="border-b p-2">file</th>
-                <th className="border-b p-2">label</th>
-              </tr>
-            </thead>
-            <tbody>
-              {file_names.map((fileName, index) => (
-                <tr key={index}>
-                  <td className="border-b p-2">{index + 1}</td>
-                  <td className="border-b p-2">{fileName}</td>
-                  <td className="border-b p-2">
-                    <input
-                      type="text"
-                      value={file_labels[index]}
-                      onChange={(e) => handleLabelChange(index, e.target.value)}
-                      className="w-full p-1 border rounded"
-                    />
-                  </td>
+          <div className="overflow-x-auto">
+            <table id="file_list" className="w-full break-all">
+              <thead className="bg-blue-800 text-white text-center">
+                <tr>
+                  <th className="border-b p-2">id</th>
+                  <th className="border-b p-2">file</th>
+                  <th className="border-b p-2">label</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {file_names.map((fileName, index) => (
+                  <tr key={index}>
+                    <td className="border-b p-2">{index + 1}</td>
+                    <td className="border-b p-2">{fileName}</td>
+                    <td className="border-b p-2">
+                      <input
+                        type="text"
+                        value={file_labels[index]}
+                        onChange={(e) => handleLabelChange(index, e.target.value)}
+                        className="w-full p-1 border rounded"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         {/* Parse Errors */}
@@ -280,8 +312,8 @@ const App = () => {
             </summary>
 
             {/* Collapsed content */}
-            <div className="p-2">
-              <table id="data-table" className="w-full break-all">
+            <div className="p-2 overflow-x-auto">
+              <table id="data-table" className="w-full min-w-max break-all">
                 <thead className="bg-blue-800 text-white">
                   <tr>
                     {headers.map((header, index) => (
@@ -311,8 +343,8 @@ const App = () => {
           <h2 className="font-bold">Filters</h2>
           <div className="space-y-1 px-2">
             {headers.map((header, index) => (
-              <div key={index} className="flex items-center space-x-2">
-                <label className="w-32">{header}:</label>
+              <div key={index} className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
+                <label className="w-full sm:w-32">{header}:</label>
                 <select
                   value={(filters as any)[header] ?? ""}
                   onChange={(e) =>
@@ -342,8 +374,8 @@ const App = () => {
         <div id="axis-setting" className="space-y-1 px-2">
           <h2 className="font-bold">Axes</h2>
 
-          <div className="flex items-center space-x-2">
-            <label className="w-12">X:</label>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
+            <label className="w-full sm:w-12">X:</label>
             <select
               value={x_axis}
               onChange={(e) => set_x_axis(e.target.value)}
@@ -353,8 +385,8 @@ const App = () => {
             </select>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <label className="w-12">Y:</label>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
+            <label className="w-full sm:w-12">Y:</label>
             <select
               value={y_axis}
               onChange={(e) => set_y_axis(e.target.value)}
@@ -364,8 +396,8 @@ const App = () => {
             </select>
           </div>
 
-          <div className="flex items-center space-x-2">
-            <label className="w-12">Legend:</label>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
+            <label className="w-full sm:w-12">Legend:</label>
             <select
               value={legend}
               onChange={(e) => set_legend(e.target.value)}
@@ -390,7 +422,7 @@ const App = () => {
       </div>
 
       {/* Main Content */}
-      <div className="w-3/4 h-screen px-2 flex-col">
+      <div className="w-full md:w-2/3 lg:w-3/4 md:h-screen h-auto px-2 flex flex-col">
         {/* Tabs */}
         <div className="p-2">
           <div className="flex text-lg font-bold space-x-2">
@@ -407,7 +439,7 @@ const App = () => {
           {tab_active == "chart" && (
             <Plot
               useResizeHandler
-              style={{ width: "100%", height: "100%" }}
+              style={{ width: "100%", height: "60vh" }}
               data={
                 pivot_data.length > 1
                   ? pivot_data[0].slice(1).map((header, index) => ({
@@ -427,9 +459,9 @@ const App = () => {
             />
           )}
           {tab_active == "table" && (
-            <div id="pivot-table" className="w-full bg-white p-4 rounded shadow-md mt-4">
+            <div id="pivot-table" className="w-full bg-white p-4 rounded shadow-md mt-4 overflow-x-auto">
               <h2 className="text-lg font-bold mb-2 text-gray-700">Pivot Table</h2>
-              <table className="w-full break-all border">
+              <table className="w-full min-w-max break-all border">
                 <thead className="bg-blue-800 text-white">
                   <tr>
                     {pivot_data[0]?.map((h, i) => (
