@@ -1,224 +1,176 @@
-import React, { useMemo } from "react";
-//import { useTable } from "@tanstack/react-table";
-import { useState, useEffect, useCallback } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import Plot from "react-plotly.js";
 import Papa from "papaparse";
-import ReactDataSheet from "react-datasheet";
-import "react-datasheet/lib/react-datasheet.css";
 
-import PivotTable from "./components/PivotTable";
-
-// サンプルデータの定義
-const sample_data = [
-  { category: "A", x: 1, y: 10 },
-  { category: "B", x: 2, y: 20 },
-  { category: "A", x: 3, y: 30 },
-  { category: "B", x: 4, y: 40 },
-  { category: "C", x: 5, y: 50 },
-];
-
-// グラフの色設定test
-const colors = ["blue", "red", "green", "orange", "purple", "brown", "pink"];
-
-// レコードのキーが文字列、値が文字列・数値・真偽値・null の CSV 行データ型
 type CsvRow = Record<string, string | number | boolean | null>;
 
+// Colors for plotting traces
+const colors = ["blue", "red", "green", "orange", "purple", "brown", "pink"];
+
 const App = () => {
-  // ステートの初期化
+  // core states
   const [file_names, set_file_names] = useState<string[]>([]);
   const [file_labels, set_file_labels] = useState<string[]>([]);
   const [merged_data, set_merged_data] = useState<CsvRow[]>([]);
-  const [filtered_data, set_filtered_data] = useState<CsvRow[]>([]);
-  const [headers, set_headers] = useState<string[]>([]);
+  const [next_file_id, set_next_file_id] = useState<number>(1);
+  const [filters, set_filters] = useState<Record<string, string | number>>({});
   const [x_axis, set_x_axis] = useState<string>("");
   const [y_axis, set_y_axis] = useState<string>("");
   const [legend, set_legend] = useState<string>("");
-  const [pivot_data, set_pivot_data] = useState<(string | number)[][]>([]);
-  const [filters, set_filters] = useState<{ [key: string]: string }>({});
   const [copy_feedback, set_copy_feedback] = useState<string>("");
   const [tab_active, set_tab_active] = useState<string>("");
 
-  // 軸の初期化
-  //const initialize_axes = (data: CsvRow[]) => {
-  const initialize_axes = useCallback((data: CsvRow[]) => {
-    const first_row = data[0];
-    const numeric_columns = Object.keys(first_row).filter(
-      (key) => typeof first_row[key] === "number"
+  // Internal keys not to use as axes by default
+  const internalKeys = useMemo(() => new Set(["id_file", "label"]), []);
+
+  // All headers present across merged_data (union)
+  const headers = useMemo(() => {
+    const s = new Set<string>();
+    merged_data.forEach((r) => Object.keys(r).forEach((k) => s.add(k)));
+    return Array.from(s);
+  }, [merged_data]);
+
+  // Derived filtered data
+  const filtered_data = useMemo(() => {
+    if (!merged_data.length) return [] as CsvRow[];
+    const entries = Object.entries(filters);
+    if (!entries.length) return merged_data;
+    return merged_data.filter((row) =>
+      entries.every(([k, v]) => v === "" || String(row[k]) === String(v))
     );
-    if (numeric_columns.length >= 2) {
-      set_x_axis(numeric_columns[0]);
-      set_y_axis(numeric_columns[1]);
-      const remaining_columns = Object.keys(first_row).filter(
-        (key) => !numeric_columns.includes(key)
-      );
-      set_legend(remaining_columns[0] || "");
-    }
-    //  };
-  }, []);
+  }, [merged_data, filters]);
 
-  // データをマージしてステートに反映する関数
-  //  const merge_data = (add_data: Papa.ParseResult<CsvRow>, id_file: number) => {
+  // Pivot grid derived from filtered_data and axes
+  const pivot_data = useMemo(() => {
+    if (!filtered_data.length || !x_axis || !y_axis) return [] as (string | number)[][];
+    const pivot: Record<string, Record<string, number | string>> = {};
+    filtered_data.forEach((row) => {
+      const row_key = String(row[x_axis]);
+      const col_key = String(legend ? row[legend] : "");
+      if (!pivot[row_key]) pivot[row_key] = {};
+      pivot[row_key][col_key] = (row[y_axis] as number) ?? "";
+    });
+    const pivot_headers = legend
+      ? Array.from(new Set(filtered_data.map((row) => String(row[legend]))))
+      : [""];
+    const pivot_rows = Object.keys(pivot).map((row_key) => {
+      const row: (string | number)[] = [row_key];
+      pivot_headers.forEach((header) => {
+        row.push((pivot[row_key] as any)[header] ?? "");
+      });
+      return row;
+    });
+    return [["", ...pivot_headers], ...pivot_rows];
+  }, [filtered_data, x_axis, y_axis, legend]);
 
-  const merge_data = useCallback(
-    //    (add_data: Papa.ParseResult<CsvRow>, id_file: number) => {
-    (add_data: CsvRow[], id_file: number): CsvRow[] => {
-      const with_id = add_data.map((row) => ({ id_file, ...row }));
-      console.log(merged_data);
-      const merged_d = [...merged_data, ...with_id];
-      //const merged_d = (prev: CsvRow[]): CsvRow[] => [...prev, ...with_id];
-      return merged_d;
-    },
-    []
-  );
-
-  const reload_states = useCallback(
-    (with_id: CsvRow[]) => {
-      const with_id_fields = Object.keys(with_id[0] || {});
-      set_merged_data((prev) => [...prev, ...with_id]);
-      //set_merged_data(with_id);
-      console.log(with_id);
-      console.log(merged_data);
-      set_headers(with_id_fields);
-      initialize_axes(with_id);
-    },
-    [initialize_axes]
-  );
-
-  // 初期データの設定
+  // Initialize axes when data arrives (once)
   useEffect(() => {
-    set_headers(["id_file"]);
+    if (!merged_data.length) return;
+    if (x_axis && y_axis) return;
+    const first = merged_data[0];
+    const numeric = Object.keys(first).filter(
+      (k) => typeof first[k] === "number" && !internalKeys.has(k)
+    );
+    const nonNumeric = Object.keys(first).filter(
+      (k) => !numeric.includes(k) && !internalKeys.has(k)
+    );
+    if (!x_axis && numeric[0]) set_x_axis(numeric[0]);
+    if (!y_axis && numeric[1]) set_y_axis(numeric[1]);
+    if (!legend && nonNumeric[0]) set_legend(nonNumeric[0]);
+  }, [merged_data, x_axis, y_axis, legend, internalKeys]);
+
+  // Initial UI state
+  useEffect(() => {
     set_tab_active("chart");
-    reload_states(sample_data);
   }, []);
 
-  // ピボットテーブルのコピー
+  // Copy pivot grid to clipboard
   const copy_pivot_table = () => {
     const text = pivot_data.map((row) => row.join("\t")).join("\n");
     navigator.clipboard.writeText(text).then(() => {
-      set_copy_feedback("コピーしました");
+      set_copy_feedback("Copied");
       setTimeout(() => set_copy_feedback(""), 2000);
     });
   };
 
-  //  const handle_button_click = () => {
-  //    document.getElementById("file-input")?.click();
-  //  };
-
-  // タブクリック時の処理
+  // Tab handling
   const handle_tab_click = (tab_name: string) => () => {
     set_tab_active(tab_name);
   };
 
-  // ドロップイベントの処理
+  // Update label inline
+  const handleLabelChange = (index: number, value: string) => {
+    const newLabels = [...file_labels];
+    newLabels[index] = value;
+    set_file_labels(newLabels);
+    const targetId = index + 1;
+    set_merged_data((prev) =>
+      prev.map((row) =>
+        (row.id_file as number) === targetId ? { ...row, label: value } : row
+      )
+    );
+  };
+
+  // Handle drop files
   const handle_drop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     const dropped_files = event.dataTransfer.files;
     const dropped_names: string[] = [];
     const dropped_labels: string[] = [];
     for (let i = 0; i < dropped_files.length; i++) {
-      dropped_names.push(dropped_files[i].name);
-      const base = dropped_names[i].replace(/\.[^/.]+$/, "");
+      const name = dropped_files[i].name;
+      dropped_names.push(name);
+      const base = name.replace(/\.[^/.]+$/, "");
       dropped_labels.push(base);
     }
-    const merged_names = Array.from(new Set([...file_names, ...dropped_names]));
-    const merged_labels = Array.from(
-      new Set([...file_labels, ...dropped_labels])
-    );
-    set_file_names(merged_names);
-    set_file_labels(merged_labels);
-    Array.from(dropped_files).forEach((file, idx) =>
-      process_file(file as File, file_names.length + idx + 1)
-    );
+    const existing = new Set(file_names);
+    const new_names = dropped_names.filter((n) => !existing.has(n));
+    const new_labels = dropped_labels.filter((_, i) => !existing.has(dropped_names[i]));
+    set_file_names((prev) => [...prev, ...new_names]);
+    set_file_labels((prev) => [...prev, ...new_labels]);
+    let id = next_file_id;
+    Array.from(dropped_files).forEach((file) => {
+      if (!existing.has(file.name)) {
+        process_file(file as File, id);
+        id += 1;
+      }
+    });
+    set_next_file_id(id);
   };
 
-  const handleLabelChange = (index: number, value: string) => {
-    const newLabels = [...file_labels];
-    newLabels[index] = value;
-    set_file_labels(newLabels);
-  };
-
-  // ドラッグオーバーイベントの処理
+  // Drag over handler
   const handle_drag_over = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
   };
 
-  // 工事中 ファイルの処理
+  // Read a file and append rows
   const process_file = (file: File, id_file: number) => {
-    if (!file_names.includes(file.name)) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const text = e.target?.result as string;
-        //const parsed_data = Papa.parse(text, {
-
-        // <CsvRow> ジェネリックで型を指定
-        const parsed_data = Papa.parse<CsvRow>(text, {
-          header: true,
-          dynamicTyping: true,
-          skipEmptyLines: true,
-        });
-        const dd = merge_data(parsed_data.data, id_file);
-        reload_states(dd);
-      };
-      reader.readAsText(file);
-    }
-  };
-
-  // ピボットテーブルの生成
-  const generate_pivot_table = () => {
-    const pivot: Record<string, Record<string, number>> = {};
-    filtered_data.forEach((row) => {
-      const row_key = String(row[x_axis]);
-      const col_key = String(legend ? row[legend] : "");
-      if (!pivot[row_key]) {
-        pivot[row_key] = {};
-      }
-      pivot[row_key][col_key] = row[y_axis];
-    });
-
-    const pivot_headers = legend
-      ? Array.from(new Set(filtered_data.map((row) => row[legend])))
-      : [""];
-    const pivot_rows = Object.keys(pivot).map((row_key) => {
-      const row = [row_key];
-      pivot_headers.forEach((header) => {
-        row.push(pivot[row_key][header] || "");
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = e.target?.result as string;
+      const parsed = Papa.parse<CsvRow>(text, {
+        header: true,
+        dynamicTyping: true,
+        skipEmptyLines: true,
       });
-      return row;
-    });
-
-    set_pivot_data([["", ...pivot_headers], ...pivot_rows]);
+      const base = file.name.replace(/\.[^/.]+$/, "");
+      const with_id = parsed.data.map((row) => ({ id_file, label: base, ...row }));
+      set_merged_data((prev) => [...prev, ...with_id]);
+    };
+    reader.readAsText(file);
   };
 
-  // フィルタの適用
-  const apply_filters = () => {
-    const filtered = merged_data.filter(
-      (row) =>
-        Object.entries(filters).every(
-          ([key, value]) => row[key] === value || value === ""
-        ) && row.id !== null
-    );
-    set_filtered_data(filtered);
-  };
-
-  // フィルタのクリア
-  const clear_filters = () => {
-    set_filters({});
-    set_filtered_data(merged_data);
-  };
-
-  // フィルタオプションのレンダリング
+  // Filter option rendering
   const render_filter_options = (header: string) => {
-    const unique_values = Array.from(
-      new Set(merged_data.map((row) => row[header]))
-    );
+    const unique_values = Array.from(new Set(merged_data.map((row) => row[header])));
     return unique_values.map((value, index) => (
-      <option key={index} value={value}>
-        {value}
+      <option key={index} value={value as any}>
+        {String(value)}
       </option>
     ));
   };
 
-  // 軸オプションのレンダリング
+  // Axis options rendering
   const render_axis_options = (headers: string[]) => {
     return headers.map((header, index) => (
       <option key={index} value={header}>
@@ -233,12 +185,12 @@ const App = () => {
       <div className="w-1/4 bg-gray-100 border-r border-gray-400 space-y-4 h-screen overflow-y-auto">
         <div className="bg-purple-300 text-center py-4">
           <h1 className="text-2xl font-semibold text-blue-900">drop2graph</h1>
-          <p className="text-sm text-black">drag and drop files</p>
+          <p className="text-sm text-black">Drag and drop CSV files</p>
         </div>
         {/* File List */}
 
         <div className="space-y-1">
-          <h2 className="font-bold">ファイル</h2>
+          <h2 className="font-bold">Files</h2>
           <table id="file_list" className="w-full break-all">
             <thead className="bg-blue-800 text-white text-center">
               <tr>
@@ -269,7 +221,7 @@ const App = () => {
         {/* Data List */}
         <div className="space-y-1">
           <details className="group mb-4 border border-gray-300 rounded">
-            {/* 折り畳み用ヘッダー */}
+            {/* Collapsible header */}
             <summary
               className="
       flex justify-between items-center
@@ -277,8 +229,8 @@ const App = () => {
       select-none
     "
             >
-              <h2 className="font-bold">データ</h2>
-              {/* 矢印アイコンは group-open で回転 */}
+              <h2 className="font-bold">Data</h2>
+              {/* Icon rotates with group-open */}
               <svg
                 className="
         w-4 h-4 transform transition-transform duration-200
@@ -297,7 +249,7 @@ const App = () => {
               </svg>
             </summary>
 
-            {/* 折り畳まれる内容 */}
+            {/* Collapsed content */}
             <div className="p-2">
               <table id="data-table" className="w-full break-all">
                 <thead className="bg-blue-800 text-white">
@@ -314,7 +266,7 @@ const App = () => {
                     <tr key={rowIndex} className="hover:bg-gray-100">
                       {headers.map((header, i) => (
                         <td key={i} className="p-2 border px-4 text-gray-700">
-                          {row[header]}
+                          {String(row[header])}
                         </td>
                       ))}
                     </tr>
@@ -326,19 +278,19 @@ const App = () => {
         </div>
         {/* Filter Settings */}
         <div id="filter-ui" className="space-y-1">
-          <h2 className="font-bold">フィルタ設定</h2>
+          <h2 className="font-bold">Filters</h2>
           <div className="space-y-1 px-2">
             {headers.map((header, index) => (
               <div key={index} className="flex items-center space-x-2">
                 <label className="w-32">{header}:</label>
                 <select
-                  value={filters[header] || ""}
+                  value={(filters as any)[header] ?? ""}
                   onChange={(e) =>
                     set_filters({ ...filters, [header]: e.target.value })
                   }
                   className="block w-full"
                 >
-                  <option value="">全て</option>
+                  <option value="">All</option>
                   {render_filter_options(header)}
                 </select>
               </div>
@@ -347,75 +299,59 @@ const App = () => {
 
           <div className="flex justify-between mt-4">
             <button
-              id="apply-filters-button"
-              onClick={apply_filters}
-              className="p-2 bg-green-600 text-black rounded shadow"
-            >
-              フィルタを適用
-            </button>
-            <button
               id="clear-filters-button"
-              onClick={clear_filters}
+              onClick={() => set_filters({})}
               className="p-2 bg-red-600 text-black rounded shadow"
             >
-              フィルタをクリア
+              Clear Filters
             </button>
           </div>
         </div>
 
         {/* Axis Settings */}
         <div id="axis-setting" className="space-y-1 px-2">
-          <h2 className="font-bold">軸設定</h2>
+          <h2 className="font-bold">Axes</h2>
 
           <div className="flex items-center space-x-2">
-            <label className="w-12">X軸:</label>
+            <label className="w-12">X:</label>
             <select
               value={x_axis}
               onChange={(e) => set_x_axis(e.target.value)}
               className="block w-full"
             >
-              <option>Voltage(V)</option>
               {render_axis_options(headers)}
             </select>
           </div>
 
           <div className="flex items-center space-x-2">
-            <label className="w-12">Y軸:</label>
+            <label className="w-12">Y:</label>
             <select
               value={y_axis}
               onChange={(e) => set_y_axis(e.target.value)}
               className="block w-full"
             >
-              <option>Current(A)</option>
               {render_axis_options(headers)}
             </select>
           </div>
 
           <div className="flex items-center space-x-2">
-            <label className="w-12">凡例:</label>
+            <label className="w-12">Legend:</label>
             <select
               value={legend}
               onChange={(e) => set_legend(e.target.value)}
               className="block w-full"
             >
-              <option value="">なし</option>
+              <option value="">None</option>
               {render_axis_options(headers)}
             </select>
           </div>
-          <button
-            id="generate-pivot-button"
-            onClick={generate_pivot_table}
-            className="p-2 bg-blue-600 text-black rounded shadow"
-          >
-            ピボットテーブルを生成
-          </button>
 
           <button
             id="copy-pivot-button"
             onClick={copy_pivot_table}
             className="mb-4 p-2 bg-yellow-600 text-black rounded shadow"
           >
-            コピー
+            Copy Pivot Table
           </button>
           {copy_feedback && (
             <div className="mt-2 text-green-500">{copy_feedback}</div>
@@ -425,7 +361,7 @@ const App = () => {
 
       {/* Main Content */}
       <div className="w-3/4 h-screen px-2 flex-col">
-        {/* タブ部分 */}
+        {/* Tabs */}
         <div className="p-2">
           <div className="flex text-lg font-bold space-x-2">
             <button className="border-b-2" onClick={handle_tab_click("chart")}>
@@ -434,15 +370,7 @@ const App = () => {
             <button className="border-b-2" onClick={handle_tab_click("table")}>
               table
             </button>
-            <button className="border-b-2" onClick={handle_tab_click("aaa")}>
-              aaa
-            </button>
           </div>
-        </div>
-
-        <div>
-          <p>aaaaaaaa</p>
-          <PivotTable salesData={merged_data} columns={headers} />
         </div>
 
         <div className="flex-1 w-full">
@@ -464,41 +392,36 @@ const App = () => {
               }
               layout={{
                 autosize: true,
-                title: "ピボットテーブルの折れ線グラフ",
+                title: "Pivot Result",
               }}
             />
           )}
           {tab_active == "table" && (
-            <div
-              id="pivot-table"
-              className="w-full bg-white p-4 rounded shadow-md mt-4"
-            >
-              <h2 className="text-lg font-bold mb-2 text-gray-700">
-                ピボットテーブル
-              </h2>
-              <ReactDataSheet
-                data={pivot_data.map((row) =>
-                  row.map((cell) => ({ value: cell }))
-                )}
-                valueRenderer={(cell) => cell.value}
-                onCellsChanged={(changes) => {
-                  const grid = pivot_data.map((row) => [...row]);
-                  changes.forEach(({ row, col, value }) => {
-                    grid[row][col] = value;
-                  });
-                  set_pivot_data(grid);
-                }}
-              />
+            <div id="pivot-table" className="w-full bg-white p-4 rounded shadow-md mt-4">
+              <h2 className="text-lg font-bold mb-2 text-gray-700">Pivot Table</h2>
+              <table className="w-full break-all border">
+                <thead className="bg-blue-800 text-white">
+                  <tr>
+                    {pivot_data[0]?.map((h, i) => (
+                      <th key={i} className="p-2 border-b text-center">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {pivot_data.slice(1).map((row, r) => (
+                    <tr key={r} className="hover:bg-gray-100">
+                      {row.map((cell, c) => (
+                        <td key={c} className="p-2 border px-4 text-gray-700">{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
       </div>
-      {/* ファイル選択ボタン 
-
-        <div className="mt-4 border border-black h-full flex justify-center items-center">
-          <button className="bg-black text-white p-4">ファイル選択</button>
-        </div>
-        */}
+      {/* File select button placeholder */}
     </div>
   );
 };
