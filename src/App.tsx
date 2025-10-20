@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useRef } from "react";
+import React, { useMemo, useState, useEffect, useRef, useCallback } from "react";
 import Plot from "react-plotly.js";
 import Papa from "papaparse";
 
@@ -25,12 +25,46 @@ const App = () => {
   // Internal keys not to use as axes by default
   const internalKeys = useMemo(() => new Set(["id_file", "label"]), []);
 
-  // All headers present across merged_data (union)
-  const headers = useMemo(() => {
-    const s = new Set<string>();
-    merged_data.forEach((r) => Object.keys(r).forEach((k) => s.add(k)));
-    return Array.from(s);
-  }, [merged_data]);
+  // Define case-insensitive equivalence for selected keys (e.g., x/X, y/Y)
+  // Keys not listed remain case-sensitive (e.g., id vs Id)
+  const caseInsensitiveKeys = useMemo(() => new Set(["x", "y"]), []);
+
+  const toCanonical = useCallback(
+    (key: string) => (caseInsensitiveKeys.has(key.toLowerCase()) ? key.toLowerCase() : key),
+    [caseInsensitiveKeys]
+  );
+
+  // Group headers by canonical key and keep a display label
+  const headerGroups = useMemo(() => {
+    const groups = new Map<string, { originals: string[]; display: string }>();
+    merged_data.forEach((r) =>
+      Object.keys(r).forEach((k) => {
+        const c = toCanonical(k);
+        if (!groups.has(c)) groups.set(c, { originals: [], display: k });
+        const g = groups.get(c)!;
+        if (!g.originals.includes(k)) g.originals.push(k);
+        if (k.length === 1 && k === k.toUpperCase()) g.display = k;
+      })
+    );
+    return groups;
+  }, [merged_data, toCanonical]);
+
+  // Canonical headers list
+  const headers = useMemo(() => Array.from(headerGroups.keys()), [headerGroups]);
+
+  // Resolve a value for a row given a canonical header
+  const getCell = useCallback(
+    (row: CsvRow, canonical: string): any => {
+      const g = headerGroups.get(canonical);
+      if (!g) return undefined;
+      for (const orig of g.originals) {
+        const v = (row as any)[orig];
+        if (v !== undefined) return v;
+      }
+      return undefined;
+    },
+    [headerGroups]
+  );
 
   // Derived filtered data
   const filtered_data = useMemo(() => {
@@ -38,22 +72,30 @@ const App = () => {
     const entries = Object.entries(filters);
     if (!entries.length) return merged_data;
     return merged_data.filter((row) =>
-      entries.every(([k, v]) => v === "" || String(row[k]) === String(v))
+      entries.every(([k, v]) => {
+        if (v === "") return true;
+        const g = headerGroups.get(k);
+        if (!g) return true;
+        return g.originals.some((orig) => String((row as any)[orig]) === String(v));
+      })
     );
-  }, [merged_data, filters]);
+  }, [merged_data, filters, headerGroups]);
 
   // Pivot grid derived from filtered_data and axes
   const pivot_data = useMemo(() => {
     if (!filtered_data.length || !x_axis || !y_axis) return [] as (string | number)[][];
     const pivot: Record<string, Record<string, number | string>> = {};
     filtered_data.forEach((row) => {
-      const row_key = String(row[x_axis]);
-      const col_key = String(legend ? row[legend] : "");
+      const rowKeyVal = getCell(row, x_axis);
+      const colKeyVal = legend ? getCell(row, legend) : "";
+      const row_key = String(rowKeyVal);
+      const col_key = String(colKeyVal);
       if (!pivot[row_key]) pivot[row_key] = {};
-      pivot[row_key][col_key] = (row[y_axis] as number) ?? "";
+      const yv = getCell(row, y_axis);
+      pivot[row_key][col_key] = (yv as number) ?? "";
     });
     const pivot_headers = legend
-      ? Array.from(new Set(filtered_data.map((row) => String(row[legend]))))
+      ? Array.from(new Set(filtered_data.map((row) => String(getCell(row, legend)))))
       : [""];
     const pivot_rows = Object.keys(pivot).map((row_key) => {
       const row: (string | number)[] = [row_key];
@@ -63,23 +105,26 @@ const App = () => {
       return row;
     });
     return [["", ...pivot_headers], ...pivot_rows];
-  }, [filtered_data, x_axis, y_axis, legend]);
+  }, [filtered_data, x_axis, y_axis, legend, getCell]);
 
   // Initialize axes when data arrives (once)
   useEffect(() => {
     if (!merged_data.length) return;
     if (x_axis && y_axis) return;
-    const first = merged_data[0];
-    const numeric = Object.keys(first).filter(
-      (k) => typeof first[k] === "number" && !internalKeys.has(k)
-    );
-    const nonNumeric = Object.keys(first).filter(
-      (k) => !numeric.includes(k) && !internalKeys.has(k)
-    );
+    const cands = headers.filter((k) => !internalKeys.has(k));
+    const isNumericCanonical = (k: string) => {
+      for (const row of merged_data) {
+        const v = getCell(row, k);
+        if (v !== undefined && v !== null && v !== "") return typeof v === "number";
+      }
+      return false;
+    };
+    const numeric = cands.filter(isNumericCanonical);
+    const nonNumeric = cands.filter((k) => !numeric.includes(k));
     if (!x_axis && numeric[0]) set_x_axis(numeric[0]);
     if (!y_axis && numeric[1]) set_y_axis(numeric[1]);
     if (!legend && nonNumeric[0]) set_legend(nonNumeric[0]);
-  }, [merged_data, x_axis, y_axis, legend, internalKeys]);
+  }, [merged_data, x_axis, y_axis, legend, internalKeys, headers, getCell]);
 
   // Initial UI state
   useEffect(() => {
@@ -185,7 +230,17 @@ const App = () => {
 
   // Filter option rendering
   const render_filter_options = (header: string) => {
-    const unique_values = Array.from(new Set(merged_data.map((row) => row[header])));
+    const g = headerGroups.get(header);
+    const values: any[] = [];
+    if (g) {
+      merged_data.forEach((row) => {
+        g.originals.forEach((orig) => {
+          const v = (row as any)[orig];
+          if (v !== undefined) values.push(v);
+        });
+      });
+    }
+    const unique_values = Array.from(new Set(values));
     return unique_values.map((value, index) => (
       <option key={index} value={value as any}>
         {String(value)}
@@ -197,7 +252,7 @@ const App = () => {
   const render_axis_options = (headers: string[]) => {
     return headers.map((header, index) => (
       <option key={index} value={header}>
-        {header}
+        {headerGroups.get(header)?.display ?? header}
       </option>
     ));
   };
@@ -318,7 +373,7 @@ const App = () => {
                   <tr>
                     {headers.map((header, index) => (
                       <th key={index} className="p-2 border-b text-center">
-                        {header}
+                        {headerGroups.get(header)?.display ?? header}
                       </th>
                     ))}
                   </tr>
@@ -328,7 +383,7 @@ const App = () => {
                     <tr key={rowIndex} className="hover:bg-gray-100">
                       {headers.map((header, i) => (
                         <td key={i} className="p-2 border px-4 text-gray-700">
-                          {String(row[header])}
+                          {String(getCell(row, header))}
                         </td>
                       ))}
                     </tr>
@@ -344,7 +399,7 @@ const App = () => {
           <div className="space-y-1 px-2">
             {headers.map((header, index) => (
               <div key={index} className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
-                <label className="w-full sm:w-32">{header}:</label>
+                <label className="w-full sm:w-32">{headerGroups.get(header)?.display ?? header}:</label>
                 <select
                   value={(filters as any)[header] ?? ""}
                   onChange={(e) =>
