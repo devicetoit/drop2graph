@@ -36,6 +36,10 @@ npm run dev
 5. 上部タブで `chart`（グラフ）と `table`（ピボット表）を切り替えられます。
 6. `Copy Pivot Table` を押すと、ピボット表を TSV 形式でクリップボードにコピーできます。
 
+### サイドバーのリサイズ
+- 画面幅が `md` 以上のとき、サイドバーとメインの間にある縦の仕切りをドラッグしてサイドバー幅を変更できます。
+  - 最小幅は約 200px、最大幅は画面に応じて制限されます。
+
 ## CSV の仕様・注意
 - 1 行目はヘッダー行が必須です。
 - 解析は PapaParse の `header: true`, `dynamicTyping: true`, `skipEmptyLines: true` 設定で行います。
@@ -48,6 +52,10 @@ npm run dev
 - `x` と `X`、`y` と `Y` は同じ列として扱います（軸・フィルタ・ピボットすべてで統一）。
 - 一方で、`id` と `Id` は別の列として扱います（例: `id`=一意番号、`Id`=ドレイン電流）。
 - 対象となる列は `src/App.tsx` 内の `caseInsensitiveKeys` セットで調整できます。
+
+### 別名（エイリアス）での同一視
+- `src/App.tsx` 内の `customEquivalenceGroups` に列名グループを配列で追加すると、同じ列として扱います。
+  - 例: `["category", "C"]` を追加すると、`category` と `C` が同一列になります。
 
 ## サンプルデータ
 - `public/data1.csv`

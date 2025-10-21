@@ -21,17 +21,35 @@ const App = () => {
   const [parse_errors, set_parse_errors] = useState<string[]>([]);
   const [tab_active, set_tab_active] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   // Internal keys not to use as axes by default
   const internalKeys = useMemo(() => new Set(["id_file", "label"]), []);
 
-  // Define case-insensitive equivalence for selected keys (e.g., x/X, y/Y)
-  // Keys not listed remain case-sensitive (e.g., id vs Id)
+  // 特定のキーに対して大文字小文字を区別しない同値関係を定義します（例: x/X, y/Y）。
+  // ここに挙げていないキーは大文字小文字を区別します（例: id と Id）。
   const caseInsensitiveKeys = useMemo(() => new Set(["x", "y"]), []);
 
+  const customEquivalenceGroups = useMemo(() => [
+    ["category", "C"],
+  ], []);
+
+  const aliasMap = useMemo(() => {
+    const m = new Map<string, string>();
+    customEquivalenceGroups.forEach((group) => {
+      if (!group.length) return;
+      const canonical = group[0];
+      group.forEach((name) => m.set(name, canonical));
+    });
+    return m;
+  }, [customEquivalenceGroups]);
+
   const toCanonical = useCallback(
-    (key: string) => (caseInsensitiveKeys.has(key.toLowerCase()) ? key.toLowerCase() : key),
-    [caseInsensitiveKeys]
+    (key: string) => {
+      if (aliasMap.has(key)) return aliasMap.get(key)!;
+      return caseInsensitiveKeys.has(key.toLowerCase()) ? key.toLowerCase() : key;
+    },
+    [aliasMap, caseInsensitiveKeys]
   );
 
   // Group headers by canonical key and keep a display label
@@ -65,6 +83,38 @@ const App = () => {
     },
     [headerGroups]
   );
+
+  // Sidebar resize state (desktop only)
+  const [sidebarWidth, set_sidebarWidth] = useState<number>(320);
+  const [isResizing, set_isResizing] = useState<boolean>(false);
+  const [isNarrow, set_isNarrow] = useState<boolean>(typeof window !== "undefined" ? window.innerWidth < 768 : false);
+
+  useEffect(() => {
+    const onResize = () => set_isNarrow(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const onMouseMove = useCallback((e: MouseEvent) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const min = 200;
+    const max = Math.max(240, rect.width - 240);
+    const w = Math.min(max, Math.max(min, e.clientX - rect.left));
+    set_sidebarWidth(w);
+  }, []);
+
+  const stopResize = useCallback(() => {
+    set_isResizing(false);
+    window.removeEventListener("mousemove", onMouseMove);
+    window.removeEventListener("mouseup", stopResize);
+  }, [onMouseMove]);
+
+  const startResize = useCallback(() => {
+    set_isResizing(true);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", stopResize);
+  }, [onMouseMove, stopResize]);
 
   // Derived filtered data
   const filtered_data = useMemo(() => {
@@ -258,9 +308,17 @@ const App = () => {
   };
 
   return (
-    <div className="flex flex-col md:flex-row" onDrop={handle_drop} onDragOver={handle_drag_over}>
+    <div
+      ref={containerRef}
+      className={`flex flex-col md:flex-row ${isResizing ? "select-none" : ""}`}
+      onDrop={handle_drop}
+      onDragOver={handle_drag_over}
+    >
       {/* Sidebar */}
-      <div className="w-full md:w-1/3 lg:w-1/4 bg-gray-100 md:border-r border-b md:border-b-0 border-gray-400 space-y-4 md:h-screen h-auto overflow-y-auto">
+      <div
+        className="w-full bg-gray-100 md:border-r border-b md:border-b-0 border-gray-400 space-y-4 md:h-screen h-auto overflow-y-auto"
+        style={!isNarrow ? { width: sidebarWidth, flex: "0 0 auto" } : undefined}
+      >
         <div className="bg-purple-300 text-center py-4 px-2">
           <h1 className="text-2xl font-semibold text-blue-900">drop2graph</h1>
           <p className="text-sm text-black">Drag and drop CSV files</p>
@@ -476,8 +534,15 @@ const App = () => {
         </div>
       </div>
 
+      {/* Resize handle (desktop only) */}
+      <div
+        className="hidden md:block w-1 bg-gray-300 cursor-col-resize"
+        onMouseDown={startResize}
+        title="Drag to resize sidebar"
+      />
+
       {/* Main Content */}
-      <div className="w-full md:w-2/3 lg:w-3/4 md:h-screen h-auto px-2 flex flex-col">
+      <div className="w-full md:flex-1 md:h-screen h-auto px-2 flex flex-col min-w-0">
         {/* Tabs */}
         <div className="p-2">
           <div className="flex text-lg font-bold space-x-2">
