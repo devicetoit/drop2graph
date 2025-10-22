@@ -158,7 +158,7 @@ const App = () => {
     const legendColumnKeys = legendKey
       ? Array.from(new Set(filteredRows.map((row) => String(getCellValue(row, legendKey)))))
       : [""];
-    const bodyRows = Object.keys(pivot).map((rowKey) => {
+    const bodyRows = Object.keys(pivotMatrix).map((rowKey) => {
       const row: (string | number)[] = [rowKey];
       legendColumnKeys.forEach((header) => {
         row.push((pivotMatrix[rowKey] as any)[header] ?? "");
