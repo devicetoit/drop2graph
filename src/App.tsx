@@ -3,257 +3,268 @@ import Plot from "react-plotly.js";
 import Papa from "papaparse";
 
 type CsvRow = Record<string, string | number | boolean | null>;
+type ColumnFiltersState = Record<string, string | number>;
+type CanonicalHeaderGroup = { originals: string[]; display: string };
 
-// Colors for plotting traces
-const colors = ["blue", "red", "green", "orange", "purple", "brown", "pink"];
+const TRACE_COLORS = ["blue", "red", "green", "orange", "purple", "brown", "pink"];
+const DEFAULT_SIDEBAR_WIDTH = 320;
+const MIN_SIDEBAR_WIDTH = 200;
+const MIN_CONTENT_WIDTH = 240;
+const MOBILE_BREAKPOINT = 768;
+
+const getInitialIsNarrow = () =>
+  typeof window !== "undefined" ? window.innerWidth < MOBILE_BREAKPOINT : false;
 
 const App = () => {
-  // core states
-  const [file_names, set_file_names] = useState<string[]>([]);
-  const [file_labels, set_file_labels] = useState<string[]>([]);
-  const [merged_data, set_merged_data] = useState<CsvRow[]>([]);
-  const [next_file_id, set_next_file_id] = useState<number>(1);
-  const [filters, set_filters] = useState<Record<string, string | number>>({});
-  const [x_axis, set_x_axis] = useState<string>("");
-  const [y_axis, set_y_axis] = useState<string>("");
-  const [legend, set_legend] = useState<string>("");
-  const [copy_feedback, set_copy_feedback] = useState<string>("");
-  const [parse_errors, set_parse_errors] = useState<string[]>([]);
-  const [tab_active, set_tab_active] = useState<string>("");
+  // Core state
+  const [fileNames, setFileNames] = useState<string[]>([]);
+  const [fileLabels, setFileLabels] = useState<string[]>([]);
+  const [mergedData, setMergedData] = useState<CsvRow[]>([]);
+  const [nextFileId, setNextFileId] = useState<number>(1);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>({});
+  const [xAxisKey, setXAxisKey] = useState<string>("");
+  const [yAxisKey, setYAxisKey] = useState<string>("");
+  const [legendKey, setLegendKey] = useState<string>("");
+  const [copyStatus, setCopyStatus] = useState<string>("");
+  const [parseErrorMessages, setParseErrorMessages] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  // Internal keys not to use as axes by default
-  const internalKeys = useMemo(() => new Set(["id_file", "label"]), []);
+  // Keys reserved for internal metadata; exclude them from axis suggestions
+  const internalColumnKeys = useMemo(() => new Set(["id_file", "label"]), []);
 
-  // 特定のキーに対して大文字小文字を区別しない同値関係を定義します（例: x/X, y/Y）。
-  // ここに挙げていないキーは大文字小文字を区別します（例: id と Id）。
-  const caseInsensitiveKeys = useMemo(() => new Set(["x", "y"]), []);
+  // Keys treated as case-insensitive equivalents (e.g., "X" and "x")
 
-  const customEquivalenceGroups = useMemo(() => [
+  const caseInsensitiveColumnKeys = useMemo(() => new Set(["x", "y"]), []);
+
+  const customAliasGroups = useMemo(() => [
     ["category", "C"],
   ], []);
 
-  const aliasMap = useMemo(() => {
+  const aliasLookup = useMemo(() => {
     const m = new Map<string, string>();
-    customEquivalenceGroups.forEach((group) => {
+    customAliasGroups.forEach((group) => {
       if (!group.length) return;
       const canonical = group[0];
       group.forEach((name) => m.set(name, canonical));
     });
     return m;
-  }, [customEquivalenceGroups]);
+  }, [customAliasGroups]);
 
-  const toCanonical = useCallback(
-    (key: string) => {
-      if (aliasMap.has(key)) return aliasMap.get(key)!;
-      return caseInsensitiveKeys.has(key.toLowerCase()) ? key.toLowerCase() : key;
+  const toCanonicalKey = useCallback(
+    (key: string): string => {
+      if (aliasLookup.has(key)) return aliasLookup.get(key)!;
+      return caseInsensitiveColumnKeys.has(key.toLowerCase()) ? key.toLowerCase() : key;
     },
-    [aliasMap, caseInsensitiveKeys]
+    [aliasLookup, caseInsensitiveColumnKeys]
   );
 
   // Group headers by canonical key and keep a display label
-  const headerGroups = useMemo(() => {
-    const groups = new Map<string, { originals: string[]; display: string }>();
-    merged_data.forEach((r) =>
-      Object.keys(r).forEach((k) => {
-        const c = toCanonical(k);
-        if (!groups.has(c)) groups.set(c, { originals: [], display: k });
-        const g = groups.get(c)!;
-        if (!g.originals.includes(k)) g.originals.push(k);
-        if (k.length === 1 && k === k.toUpperCase()) g.display = k;
+  const canonicalHeaderGroups = useMemo(() => {
+    const groupMap = new Map<string, CanonicalHeaderGroup>();
+    mergedData.forEach((row) =>
+      Object.keys(row).forEach((key) => {
+        const canonicalKey = toCanonicalKey(key);
+        if (!groupMap.has(canonicalKey)) groupMap.set(canonicalKey, { originals: [], display: key });
+        const group = groupMap.get(canonicalKey)!;
+        if (!group.originals.includes(key)) group.originals.push(key);
+        if (key.length === 1 && key === key.toUpperCase()) group.display = key;
       })
     );
-    return groups;
-  }, [merged_data, toCanonical]);
+    return groupMap;
+  }, [mergedData, toCanonicalKey]);
 
-  // Canonical headers list
-  const headers = useMemo(() => Array.from(headerGroups.keys()), [headerGroups]);
+  // List of canonical header keys
+  const canonicalHeaders = useMemo<string[]>(() => Array.from(canonicalHeaderGroups.keys()), [canonicalHeaderGroups]);
 
-  // Resolve a value for a row given a canonical header
-  const getCell = useCallback(
-    (row: CsvRow, canonical: string): any => {
-      const g = headerGroups.get(canonical);
-      if (!g) return undefined;
-      for (const orig of g.originals) {
-        const v = (row as any)[orig];
-        if (v !== undefined) return v;
+  // Resolve a row value given a canonical header
+  const getCellValue = useCallback(
+    (row: CsvRow, canonical: string): unknown => {
+      const group = canonicalHeaderGroups.get(canonical);
+      if (!group) return undefined;
+      for (const originalKey of group.originals) {
+        const value = (row as Record<string, unknown>)[originalKey];
+        if (value !== undefined) return value;
       }
       return undefined;
     },
-    [headerGroups]
+    [canonicalHeaderGroups]
   );
 
   // Sidebar resize state (desktop only)
-  const [sidebarWidth, set_sidebarWidth] = useState<number>(320);
-  const [isResizing, set_isResizing] = useState<boolean>(false);
-  const [isNarrow, set_isNarrow] = useState<boolean>(typeof window !== "undefined" ? window.innerWidth < 768 : false);
+  const [sidebarWidth, setSidebarWidth] = useState<number>(DEFAULT_SIDEBAR_WIDTH);
+  const [isResizing, setIsResizing] = useState<boolean>(false);
+  const [isNarrow, setIsNarrow] = useState<boolean>(getInitialIsNarrow);
 
   useEffect(() => {
-    const onResize = () => set_isNarrow(window.innerWidth < 768);
+    const onResize = () => setIsNarrow(window.innerWidth < MOBILE_BREAKPOINT);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const onMouseMove = useCallback((e: MouseEvent) => {
+  const handleSidebarResizeMove = useCallback((e: MouseEvent) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const min = 200;
-    const max = Math.max(240, rect.width - 240);
-    const w = Math.min(max, Math.max(min, e.clientX - rect.left));
-    set_sidebarWidth(w);
+    const minWidth = MIN_SIDEBAR_WIDTH;
+    const maxWidth = Math.max(MIN_CONTENT_WIDTH, rect.width - MIN_CONTENT_WIDTH);
+    const width = Math.min(maxWidth, Math.max(minWidth, e.clientX - rect.left));
+    setSidebarWidth(width);
   }, []);
 
-  const stopResize = useCallback(() => {
-    set_isResizing(false);
-    window.removeEventListener("mousemove", onMouseMove);
-    window.removeEventListener("mouseup", stopResize);
-  }, [onMouseMove]);
+  const stopSidebarResize = useCallback(() => {
+    setIsResizing(false);
+    window.removeEventListener("mousemove", handleSidebarResizeMove);
+    window.removeEventListener("mouseup", stopSidebarResize);
+  }, [handleSidebarResizeMove]);
 
-  const startResize = useCallback(() => {
-    set_isResizing(true);
-    window.addEventListener("mousemove", onMouseMove);
-    window.addEventListener("mouseup", stopResize);
-  }, [onMouseMove, stopResize]);
+  const startSidebarResize = useCallback(() => {
+    setIsResizing(true);
+    window.addEventListener("mousemove", handleSidebarResizeMove);
+    window.addEventListener("mouseup", stopSidebarResize);
+  }, [handleSidebarResizeMove, stopSidebarResize]);
 
-  // Derived filtered data
-  const filtered_data = useMemo(() => {
-    if (!merged_data.length) return [] as CsvRow[];
-    const entries = Object.entries(filters);
-    if (!entries.length) return merged_data;
-    return merged_data.filter((row) =>
-      entries.every(([k, v]) => {
-        if (v === "") return true;
-        const g = headerGroups.get(k);
-        if (!g) return true;
-        return g.originals.some((orig) => String((row as any)[orig]) === String(v));
+  // Filter rows according to the selected column filters
+  const filteredRows = useMemo<CsvRow[]>(() => {
+    if (!mergedData.length) return [];
+    const filterEntries = Object.entries(columnFilters);
+    if (!filterEntries.length) return mergedData;
+    return mergedData.filter((row) =>
+      filterEntries.every(([canonicalKey, filterValue]) => {
+        if (filterValue === "") return true;
+        const group = canonicalHeaderGroups.get(canonicalKey);
+        if (!group) return true;
+        return group.originals.some((originalKey) => {
+          const cellValue = (row as Record<string, unknown>)[originalKey];
+          return String(cellValue) === String(filterValue);
+        });
       })
     );
-  }, [merged_data, filters, headerGroups]);
+  }, [mergedData, columnFilters, canonicalHeaderGroups]);
 
-  // Pivot grid derived from filtered_data and axes
-  const pivot_data = useMemo(() => {
-    if (!filtered_data.length || !x_axis || !y_axis) return [] as (string | number)[][];
-    const pivot: Record<string, Record<string, number | string>> = {};
-    filtered_data.forEach((row) => {
-      const rowKeyVal = getCell(row, x_axis);
-      const colKeyVal = legend ? getCell(row, legend) : "";
-      const row_key = String(rowKeyVal);
-      const col_key = String(colKeyVal);
-      if (!pivot[row_key]) pivot[row_key] = {};
-      const yv = getCell(row, y_axis);
-      pivot[row_key][col_key] = (yv as number) ?? "";
+  // Build a pivot table from the filtered rows and selected axes
+  const pivotTable = useMemo<(string | number)[][]>(() => {
+    if (!filteredRows.length || !xAxisKey || !yAxisKey) return [] as (string | number)[][];
+    const pivotMatrix: Record<string, Record<string, number | string>> = {};
+    filteredRows.forEach((row) => {
+      const rowKeyValue = getCellValue(row, xAxisKey);
+      const legendKeyValue = legendKey ? getCellValue(row, legendKey) : "";
+      const rowKey = String(rowKeyValue);
+      const colKey = String(legendKeyValue);
+      if (!pivotMatrix[rowKey]) pivotMatrix[rowKey] = {};
+      const yv = getCellValue(row, yAxisKey);
+      pivotMatrix[rowKey][colKey] = (yv as number) ?? "";
     });
-    const pivot_headers = legend
-      ? Array.from(new Set(filtered_data.map((row) => String(getCell(row, legend)))))
+    const legendColumnKeys = legendKey
+      ? Array.from(new Set(filteredRows.map((row) => String(getCellValue(row, legendKey)))))
       : [""];
-    const pivot_rows = Object.keys(pivot).map((row_key) => {
-      const row: (string | number)[] = [row_key];
-      pivot_headers.forEach((header) => {
-        row.push((pivot[row_key] as any)[header] ?? "");
+    const bodyRows = Object.keys(pivot).map((rowKey) => {
+      const row: (string | number)[] = [rowKey];
+      legendColumnKeys.forEach((header) => {
+        row.push((pivotMatrix[rowKey] as any)[header] ?? "");
       });
       return row;
     });
-    return [["", ...pivot_headers], ...pivot_rows];
-  }, [filtered_data, x_axis, y_axis, legend, getCell]);
+    return [["", ...legendColumnKeys], ...bodyRows];
+  }, [filteredRows, xAxisKey, yAxisKey, legendKey, getCellValue]);
 
-  // Initialize axes when data arrives (once)
+  // Initialize axis and legend defaults when data arrives
   useEffect(() => {
-    if (!merged_data.length) return;
-    if (x_axis && y_axis) return;
-    const cands = headers.filter((k) => !internalKeys.has(k));
-    const isNumericCanonical = (k: string) => {
-      for (const row of merged_data) {
-        const v = getCell(row, k);
-        if (v !== undefined && v !== null && v !== "") return typeof v === "number";
+    if (!mergedData.length) return;
+    if (xAxisKey && yAxisKey) return;
+    const candidateKeys = canonicalHeaders.filter((key) => !internalColumnKeys.has(key));
+    const isNumericCanonical = (canonicalKey: string) => {
+      for (const row of mergedData) {
+        const value = getCellValue(row, canonicalKey);
+        if (value !== undefined && value !== null && value !== "") return typeof value === "number";
       }
       return false;
     };
-    const numeric = cands.filter(isNumericCanonical);
-    const nonNumeric = cands.filter((k) => !numeric.includes(k));
-    if (!x_axis && numeric[0]) set_x_axis(numeric[0]);
-    if (!y_axis && numeric[1]) set_y_axis(numeric[1]);
-    if (!legend && nonNumeric[0]) set_legend(nonNumeric[0]);
-  }, [merged_data, x_axis, y_axis, legend, internalKeys, headers, getCell]);
+    const numericKeys = candidateKeys.filter(isNumericCanonical);
+    const nonNumericKeys = candidateKeys.filter((key) => !numericKeys.includes(key));
+    if (!xAxisKey && numericKeys[0]) setXAxisKey(numericKeys[0]);
+    if (!yAxisKey && numericKeys[1]) setYAxisKey(numericKeys[1]);
+    if (!legendKey && nonNumericKeys[0]) setLegendKey(nonNumericKeys[0]);
+  }, [mergedData, xAxisKey, yAxisKey, legendKey, internalColumnKeys, canonicalHeaders, getCellValue]);
 
-  // Initial UI state
+  // Set initial UI state
   useEffect(() => {
-    set_tab_active("chart");
+    setActiveTab("chart");
   }, []);
 
-  // Copy pivot grid to clipboard
-  const copy_pivot_table = () => {
-    const text = pivot_data.map((row) => row.join("\t")).join("\n");
+  // Copy pivot table to the clipboard
+  const copyPivotTableToClipboard = () => {
+    const text = pivotTable.map((row) => row.join("\t")).join("\n");
     navigator.clipboard.writeText(text).then(() => {
-      set_copy_feedback("Copied");
-      setTimeout(() => set_copy_feedback(""), 2000);
+      setCopyStatus("Copied");
+      setTimeout(() => setCopyStatus(""), 2000);
     });
   };
 
-  // Tab handling
-  const handle_tab_click = (tab_name: string) => () => {
-    set_tab_active(tab_name);
-  };
+  // Tab handling helpers
+  const handleTabSelection = useCallback((tabName: string) => {
+    setActiveTab(tabName);
+  }, []);
 
-  // Update label inline
-  const handleLabelChange = (index: number, value: string) => {
-    const newLabels = [...file_labels];
+  // Update file label inline
+  const updateFileLabel = (index: number, value: string) => {
+    const newLabels = [...fileLabels];
     newLabels[index] = value;
-    set_file_labels(newLabels);
+    setFileLabels(newLabels);
     const targetId = index + 1;
-    set_merged_data((prev) =>
+    setMergedData((prev) =>
       prev.map((row) =>
         (row.id_file as number) === targetId ? { ...row, label: value } : row
       )
     );
   };
 
-  // Shared import routine used by drop and file input
-  const import_files = (files: FileList) => {
-    const existing = new Set(file_names);
-    const toImport: File[] = [];
-    const newNames: string[] = [];
-    const newLabels: string[] = [];
+  // Shared import routine used by drag-and-drop and file input
+  const importCsvFiles = (files: FileList) => {
+    const existingNames = new Set(fileNames);
+    const pendingFiles: File[] = [];
+    const nextNames: string[] = [];
+    const nextLabels: string[] = [];
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
-      if (existing.has(f.name)) continue;
-      existing.add(f.name);
-      toImport.push(f);
-      newNames.push(f.name);
-      newLabels.push(f.name.replace(/\.[^/.]+$/, ""));
+      if (existingNames.has(f.name)) continue;
+      existingNames.add(f.name);
+      pendingFiles.push(f);
+      nextNames.push(f.name);
+      nextLabels.push(f.name.replace(/\.[^/.]+$/, ""));
     }
-    if (newNames.length) set_file_names((prev) => [...prev, ...newNames]);
-    if (newLabels.length) set_file_labels((prev) => [...prev, ...newLabels]);
-    let id = next_file_id;
-    toImport.forEach((file) => {
-      process_file(file, id);
-      id += 1;
+    if (nextNames.length) setFileNames((prev) => [...prev, ...nextNames]);
+    if (nextLabels.length) setFileLabels((prev) => [...prev, ...nextLabels]);
+    let nextId = nextFileId;
+    pendingFiles.forEach((file) => {
+      parseCsvFile(file, nextId);
+      nextId += 1;
     });
-    if (id !== next_file_id) set_next_file_id(id);
+    if (nextId !== nextFileId) setNextFileId(nextId);
   };
 
-  // Handle drop files
-  const handle_drop = (event: React.DragEvent<HTMLDivElement>) => {
+  // Drag-and-drop handler
+  const handleFileDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    import_files(event.dataTransfer.files);
+    importCsvFiles(event.dataTransfer.files);
   };
 
-  // Handle file input selection
-  const handle_file_select = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // File input selection handler
+  const handleFileSelection = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      import_files(e.target.files);
+      importCsvFiles(e.target.files);
       // allow selecting the same file again later
       e.target.value = "";
     }
   };
 
-  // Drag over handler
-  const handle_drag_over = (event: React.DragEvent<HTMLDivElement>) => {
+  // Drag-over handler
+  const handleDragOverEvent = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
   };
 
-  // Read a file and append rows
-  const process_file = (file: File, id_file: number) => {
+  // Read a CSV file and append rows
+  const parseCsvFile = (file: File, fileId: number) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const text = e.target?.result as string;
@@ -263,56 +274,55 @@ const App = () => {
         skipEmptyLines: true,
       });
       if (parsed.errors && parsed.errors.length) {
-        set_parse_errors((prev) => [
+        setParseErrorMessages((prev) => [
           ...prev,
           ...parsed.errors.map((err) => `${file.name}: ${err.message} (row: ${err.row ?? "-"})`),
         ]);
       }
-      const base = file.name.replace(/\.[^/.]+$/, "");
-      const with_id = parsed.data.map((row) => ({ id_file, label: base, ...row }));
-      set_merged_data((prev) => [...prev, ...with_id]);
+      const baseName = file.name.replace(/\.[^/.]+$/, "");
+      const rowsWithIds = parsed.data.map((row) => ({ id_file: fileId, label: baseName, ...row }));
+      setMergedData((prev) => [...prev, ...rowsWithIds]);
     };
     reader.onerror = () => {
-      set_parse_errors((prev) => [...prev, `${file.name}: failed to read file`]);
+      setParseErrorMessages((prev) => [...prev, `${file.name}: failed to read file`]);
     };
     reader.readAsText(file);
   };
 
   // Filter option rendering
-  const render_filter_options = (header: string) => {
-    const g = headerGroups.get(header);
-    const values: any[] = [];
-    if (g) {
-      merged_data.forEach((row) => {
-        g.originals.forEach((orig) => {
-          const v = (row as any)[orig];
-          if (v !== undefined) values.push(v);
+  const renderFilterOptionNodes = (canonicalKey: string) => {
+    const group = canonicalHeaderGroups.get(canonicalKey);
+    const values: Array<string | number | boolean | null> = [];
+    if (group) {
+      mergedData.forEach((row) => {
+        group.originals.forEach((originalKey) => {
+          const value = (row as Record<string, unknown>)[originalKey];
+          if (value !== undefined) values.push(value as string | number | boolean | null);
         });
       });
     }
-    const unique_values = Array.from(new Set(values));
-    return unique_values.map((value, index) => (
-      <option key={index} value={value as any}>
+    const uniqueValues = Array.from(new Set(values));
+    return uniqueValues.map((value, index) => (
+      <option key={index} value={String(value)}>
         {String(value)}
       </option>
     ));
   };
 
   // Axis options rendering
-  const render_axis_options = (headers: string[]) => {
-    return headers.map((header, index) => (
-      <option key={index} value={header}>
-        {headerGroups.get(header)?.display ?? header}
+  const renderAxisOptionNodes = (headerKeys: string[]) =>
+    headerKeys.map((key, index) => (
+      <option key={index} value={key}>
+        {canonicalHeaderGroups.get(key)?.display ?? key}
       </option>
     ));
-  };
 
   return (
     <div
       ref={containerRef}
       className={`flex flex-col md:flex-row ${isResizing ? "select-none" : ""}`}
-      onDrop={handle_drop}
-      onDragOver={handle_drag_over}
+      onDrop={handleFileDrop}
+      onDragOver={handleDragOverEvent}
     >
       {/* Sidebar */}
       <div
@@ -336,7 +346,7 @@ const App = () => {
               accept=".csv,text/csv"
               multiple
               className="hidden"
-              onChange={handle_file_select}
+              onChange={handleFileSelection}
             />
           </div>
         </div>
@@ -354,15 +364,15 @@ const App = () => {
                 </tr>
               </thead>
               <tbody>
-                {file_names.map((fileName, index) => (
+                {fileNames.map((fileName, index) => (
                   <tr key={index}>
                     <td className="border-b p-2">{index + 1}</td>
                     <td className="border-b p-2">{fileName}</td>
                     <td className="border-b p-2">
                       <input
                         type="text"
-                        value={file_labels[index]}
-                        onChange={(e) => handleLabelChange(index, e.target.value)}
+                        value={fileLabels[index]}
+                        onChange={(e) => updateFileLabel(index, e.target.value)}
                         className="w-full p-1 border rounded"
                       />
                     </td>
@@ -374,19 +384,19 @@ const App = () => {
         </div>
 
         {/* Parse Errors */}
-        {parse_errors.length > 0 && (
+        {parseErrorMessages.length > 0 && (
           <div className="mx-2 p-2 bg-red-100 border border-red-300 rounded text-red-800">
             <div className="flex justify-between items-center mb-1">
               <span className="font-bold">CSV Parse Errors</span>
               <button
                 className="text-sm underline"
-                onClick={() => set_parse_errors([])}
+                onClick={() => setParseErrorMessages([])}
               >
                 Clear
               </button>
             </div>
             <ul className="list-disc pl-5 space-y-1 max-h-40 overflow-auto">
-              {parse_errors.map((m, i) => (
+              {parseErrorMessages.map((m, i) => (
                 <li key={i}>{m}</li>
               ))}
             </ul>
@@ -429,19 +439,19 @@ const App = () => {
               <table id="data-table" className="w-full min-w-max break-all">
                 <thead className="bg-blue-800 text-white">
                   <tr>
-                    {headers.map((header, index) => (
+                    {canonicalHeaders.map((canonicalKey, index) => (
                       <th key={index} className="p-2 border-b text-center">
-                        {headerGroups.get(header)?.display ?? header}
+                        {canonicalHeaderGroups.get(canonicalKey)?.display ?? canonicalKey}
                       </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {merged_data.map((row, rowIndex) => (
+                  {mergedData.map((row, rowIndex) => (
                     <tr key={rowIndex} className="hover:bg-gray-100">
-                      {headers.map((header, i) => (
+                      {canonicalHeaders.map((canonicalKey, i) => (
                         <td key={i} className="p-2 border px-4 text-gray-700">
-                          {String(getCell(row, header))}
+                          {String(getCellValue(row, canonicalKey))}
                         </td>
                       ))}
                     </tr>
@@ -455,18 +465,18 @@ const App = () => {
         <div id="filter-ui" className="space-y-1">
           <h2 className="font-bold">Filters</h2>
           <div className="space-y-1 px-2">
-            {headers.map((header, index) => (
+            {canonicalHeaders.map((canonicalKey, index) => (
               <div key={index} className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
-                <label className="w-full sm:w-32">{headerGroups.get(header)?.display ?? header}:</label>
+                <label className="w-full sm:w-32">{canonicalHeaderGroups.get(canonicalKey)?.display ?? canonicalKey}:</label>
                 <select
-                  value={(filters as any)[header] ?? ""}
+                  value={(columnFilters as any)[canonicalKey] ?? ""}
                   onChange={(e) =>
-                    set_filters({ ...filters, [header]: e.target.value })
+                    setColumnFilters((prev) => ({ ...prev, [canonicalKey]: e.target.value }))
                   }
                   className="block w-full"
                 >
                   <option value="">All</option>
-                  {render_filter_options(header)}
+                  {renderFilterOptionNodes(canonicalKey)}
                 </select>
               </div>
             ))}
@@ -475,7 +485,7 @@ const App = () => {
           <div className="flex justify-between mt-4">
             <button
               id="clear-filters-button"
-              onClick={() => set_filters({})}
+              onClick={() => setColumnFilters({})}
               className="p-2 bg-red-600 text-black rounded shadow"
             >
               Clear Filters
@@ -490,46 +500,46 @@ const App = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
             <label className="w-full sm:w-12">X:</label>
             <select
-              value={x_axis}
-              onChange={(e) => set_x_axis(e.target.value)}
+              value={xAxisKey}
+              onChange={(e) => setXAxisKey(e.target.value)}
               className="block w-full"
             >
-              {render_axis_options(headers)}
+              {renderAxisOptionNodes(canonicalHeaders)}
             </select>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
             <label className="w-full sm:w-12">Y:</label>
             <select
-              value={y_axis}
-              onChange={(e) => set_y_axis(e.target.value)}
+              value={yAxisKey}
+              onChange={(e) => setYAxisKey(e.target.value)}
               className="block w-full"
             >
-              {render_axis_options(headers)}
+              {renderAxisOptionNodes(canonicalHeaders)}
             </select>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
             <label className="w-full sm:w-12">Legend:</label>
             <select
-              value={legend}
-              onChange={(e) => set_legend(e.target.value)}
+              value={legendKey}
+              onChange={(e) => setLegendKey(e.target.value)}
               className="block w-full"
             >
               <option value="">None</option>
-              {render_axis_options(headers)}
+              {renderAxisOptionNodes(canonicalHeaders)}
             </select>
           </div>
 
           <button
             id="copy-pivot-button"
-            onClick={copy_pivot_table}
+            onClick={copyPivotTableToClipboard}
             className="mb-4 p-2 bg-yellow-600 text-black rounded shadow"
           >
             Copy Pivot Table
           </button>
-          {copy_feedback && (
-            <div className="mt-2 text-green-500">{copy_feedback}</div>
+          {copyStatus && (
+            <div className="mt-2 text-green-500">{copyStatus}</div>
           )}
         </div>
       </div>
@@ -537,7 +547,7 @@ const App = () => {
       {/* Resize handle (desktop only) */}
       <div
         className="hidden md:block w-1 bg-gray-300 cursor-col-resize"
-        onMouseDown={startResize}
+        onMouseDown={startSidebarResize}
         title="Drag to resize sidebar"
       />
 
@@ -546,29 +556,29 @@ const App = () => {
         {/* Tabs */}
         <div className="p-2">
           <div className="flex text-lg font-bold space-x-2">
-            <button className="border-b-2" onClick={handle_tab_click("chart")}>
+            <button className="border-b-2" onClick={() => handleTabSelection("chart")}>
               chart
             </button>
-            <button className="border-b-2" onClick={handle_tab_click("table")}>
+            <button className="border-b-2" onClick={() => handleTabSelection("table")}>
               table
             </button>
           </div>
         </div>
 
         <div className="flex-1 w-full">
-          {tab_active == "chart" && (
+          {activeTab === "chart" && (
             <Plot
               useResizeHandler
               style={{ width: "100%", height: "60vh" }}
               data={
-                pivot_data.length > 1
-                  ? pivot_data[0].slice(1).map((header, index) => ({
-                      x: pivot_data.slice(1).map((row) => row[0]),
-                      y: pivot_data.slice(1).map((row) => row[index + 1]),
+                pivotTable.length > 1
+                  ? pivotTable[0].slice(1).map((seriesHeader, seriesIndex) => ({
+                      x: pivotTable.slice(1).map((row) => row[0]),
+                      y: pivotTable.slice(1).map((row) => row[seriesIndex + 1]),
                       type: "scatter",
                       mode: "lines+markers",
-                      marker: { color: colors[index % colors.length] },
-                      name: String(header),
+                      marker: { color: TRACE_COLORS[seriesIndex % TRACE_COLORS.length] },
+                      name: String(seriesHeader),
                     }))
                   : []
               }
@@ -578,22 +588,22 @@ const App = () => {
               }}
             />
           )}
-          {tab_active == "table" && (
+          {activeTab === "table" && (
             <div id="pivot-table" className="w-full bg-white p-4 rounded shadow-md mt-4 overflow-x-auto">
               <h2 className="text-lg font-bold mb-2 text-gray-700">Pivot Table</h2>
               <table className="w-full min-w-max break-all border">
                 <thead className="bg-blue-800 text-white">
                   <tr>
-                    {pivot_data[0]?.map((h, i) => (
-                      <th key={i} className="p-2 border-b text-center">{h}</th>
+                    {pivotTable[0]?.map((headerCell, cellIndex) => (
+                      <th key={cellIndex} className="p-2 border-b text-center">{headerCell}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {pivot_data.slice(1).map((row, r) => (
-                    <tr key={r} className="hover:bg-gray-100">
-                      {row.map((cell, c) => (
-                        <td key={c} className="p-2 border px-4 text-gray-700">{cell}</td>
+                  {pivotTable.slice(1).map((row, rowIndex) => (
+                    <tr key={rowIndex} className="hover:bg-gray-100">
+                      {row.map((cell, cellIndex) => (
+                        <td key={cellIndex} className="p-2 border px-4 text-gray-700">{cell}</td>
                       ))}
                     </tr>
                   ))}
@@ -603,7 +613,6 @@ const App = () => {
           )}
         </div>
       </div>
-      {/* File select button placeholder */}
     </div>
   );
 };
