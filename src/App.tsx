@@ -15,6 +15,22 @@ const MOBILE_BREAKPOINT = 768;
 const getInitialIsNarrow = () =>
   typeof window !== "undefined" ? window.innerWidth < MOBILE_BREAKPOINT : false;
 
+// Sample dataset shown on first load so users immediately see how it works
+const SAMPLE_ROWS: Array<Record<string, string | number>> = [
+  { x: 0, y: 1, category: "A" },
+  { x: 1, y: 2, category: "A" },
+  { x: 2, y: 1.5, category: "A" },
+  { x: 3, y: 3, category: "A" },
+  { x: 4, y: 2.5, category: "A" },
+  { x: 5, y: 4, category: "A" },
+  { x: 0, y: 1.2, category: "B" },
+  { x: 1, y: 1.8, category: "B" },
+  { x: 2, y: 2.6, category: "B" },
+  { x: 3, y: 2.2, category: "B" },
+  { x: 4, y: 3.1, category: "B" },
+  { x: 5, y: 3.7, category: "B" },
+];
+
 const App = () => {
   // Core state
   const [fileNames, setFileNames] = useState<string[]>([]);
@@ -30,6 +46,7 @@ const App = () => {
   const [activeTab, setActiveTab] = useState<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const didInitRef = useRef<boolean>(false);
 
   // Keys reserved for internal metadata; exclude them from axis suggestions
   const internalColumnKeys = useMemo(() => new Set(["id_file", "label"]), []);
@@ -192,6 +209,37 @@ const App = () => {
     setActiveTab("chart");
   }, []);
 
+  // Load sample data on first mount if no data is present
+  useEffect(() => {
+    if (didInitRef.current) return;
+    if (mergedData.length === 0 && fileNames.length === 0) {
+      const sampleLabel = "sample";
+      const sampleId = 1;
+      const rows: CsvRow[] = SAMPLE_ROWS.map((r) => ({ id_file: sampleId, label: sampleLabel, ...r }));
+      setFileNames([`${sampleLabel}.csv`]);
+      setFileLabels([sampleLabel]);
+      setMergedData(rows);
+      setNextFileId(2);
+      setActiveTab("chart");
+    }
+    didInitRef.current = true;
+  }, [mergedData.length, fileNames.length]);
+
+  // Clear all data (sample and imported)
+  const handleClearAllData = useCallback(() => {
+    setFileNames([]);
+    setFileLabels([]);
+    setMergedData([]);
+    setNextFileId(1);
+    setColumnFilters({});
+    setXAxisKey("");
+    setYAxisKey("");
+    setLegendKey("");
+    setCopyStatus("");
+    setParseErrorMessages([]);
+    setActiveTab("chart");
+  }, []);
+
   // Copy pivot table to the clipboard
   const copyPivotTableToClipboard = () => {
     const text = pivotTable.map((row) => row.join("\t")).join("\n");
@@ -326,20 +374,28 @@ const App = () => {
     >
       {/* Sidebar */}
       <div
-        className="w-full bg-gray-100 md:border-r border-b md:border-b-0 border-gray-400 space-y-4 md:h-screen h-auto overflow-y-auto"
+        className="w-full bg-slate-50 md:border-r border-b md:border-b-0 border-slate-200 space-y-6 md:h-screen h-auto overflow-y-auto"
         style={!isNarrow ? { width: sidebarWidth, flex: "0 0 auto" } : undefined}
       >
-        <div className="bg-purple-300 text-center py-4 px-2">
-          <h1 className="text-2xl font-semibold text-blue-900">drop2graph</h1>
-          <p className="text-sm text-black">Drag and drop CSV files</p>
-          <div className="mt-2">
+        <div className="text-center py-4 px-3 bg-gradient-to-r from-indigo-50 to-blue-50 border-b border-blue-100">
+          <h1 className="text-2xl font-semibold text-indigo-900 tracking-tight">drop2graph</h1>
+          <p className="text-sm text-slate-700">Import CSV files locally - works offline</p>
+          <div className="mt-3 flex items-center justify-center gap-3">
             <button
               type="button"
+              aria-label="Import CSV files from your device (local only)"
+              title="Select CSV files from your device. Files never leave your browser."
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1 rounded bg-blue-600 text-white shadow hover:bg-blue-700 active:bg-blue-800"
+              className="px-3 py-1.5 rounded-md bg-indigo-600 text-white shadow hover:bg-indigo-700 active:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              Upload CSV
+              Import CSV (Local)
             </button>
+            <div className="flex items-center text-xs text-gray-600 select-none" title="Files never leave your browser">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4 mr-1">
+                <path fillRule="evenodd" d="M12 1.5a5.25 5.25 0 00-5.25 5.25v2.25H6A2.25 2.25 0 003.75 11.25v7.5A2.25 2.25 0 006 21h12a2.25 2.25 0 002.25-2.25v-7.5A2.25 2.25 0 0018 9h-.75V6.75A5.25 5.25 0 0012 1.5zm3.75 6.75V6.75a3.75 3.75 0 10-7.5 0V8.25h7.5z" clipRule="evenodd" />
+              </svg>
+              files stay in your browser
+            </div>
             <input
               ref={fileInputRef}
               type="file"
@@ -352,28 +408,28 @@ const App = () => {
         </div>
         {/* File List */}
 
-        <div className="space-y-1 px-2">
-          <h2 className="font-bold">Files</h2>
+        <div className="space-y-2 px-3">
+          <h2 className="font-bold text-slate-800">Files</h2>
           <div className="overflow-x-auto">
-            <table id="file_list" className="w-full break-all">
-              <thead className="bg-blue-800 text-white text-center">
+            <table id="file_list" className="w-full break-all text-sm">
+              <thead className="bg-slate-900 text-white text-xs uppercase tracking-wider">
                 <tr>
-                  <th className="border-b p-2">id</th>
-                  <th className="border-b p-2">file</th>
-                  <th className="border-b p-2">label</th>
+                  <th className="border-b border-slate-200 p-2 text-left">id</th>
+                  <th className="border-b border-slate-200 p-2 text-left">file</th>
+                  <th className="border-b border-slate-200 p-2 text-left">label</th>
                 </tr>
               </thead>
               <tbody>
                 {fileNames.map((fileName, index) => (
-                  <tr key={index}>
-                    <td className="border-b p-2">{index + 1}</td>
-                    <td className="border-b p-2">{fileName}</td>
-                    <td className="border-b p-2">
+                  <tr key={index} className="hover:bg-slate-50">
+                    <td className="border-b border-slate-200 p-2">{index + 1}</td>
+                    <td className="border-b border-slate-200 p-2">{fileName}</td>
+                    <td className="border-b border-slate-200 p-2">
                       <input
                         type="text"
                         value={fileLabels[index]}
                         onChange={(e) => updateFileLabel(index, e.target.value)}
-                        className="w-full p-1 border rounded"
+                        className="w-full p-1 border border-slate-300 rounded"
                       />
                     </td>
                   </tr>
@@ -385,7 +441,7 @@ const App = () => {
 
         {/* Parse Errors */}
         {parseErrorMessages.length > 0 && (
-          <div className="mx-2 p-2 bg-red-100 border border-red-300 rounded text-red-800">
+          <div className="mx-3 p-2 bg-rose-50 border border-rose-200 rounded text-rose-800">
             <div className="flex justify-between items-center mb-1">
               <span className="font-bold">CSV Parse Errors</span>
               <button
@@ -404,8 +460,8 @@ const App = () => {
         )}
 
         {/* Data List */}
-        <div className="space-y-1">
-          <details className="group mb-4 border border-gray-300 rounded">
+        <div className="space-y-2 px-3">
+          <details className="group mb-4 border border-slate-200 rounded-lg bg-white">
             {/* Collapsible header */}
             <summary
               className="
@@ -436,8 +492,8 @@ const App = () => {
 
             {/* Collapsed content */}
             <div className="p-2 overflow-x-auto">
-              <table id="data-table" className="w-full min-w-max break-all">
-                <thead className="bg-blue-800 text-white">
+              <table id="data-table" className="w-full min-w-max break-all text-sm">
+                <thead className="bg-slate-900 text-white text-xs uppercase tracking-wider">
                   <tr>
                     {canonicalHeaders.map((canonicalKey, index) => (
                       <th key={index} className="p-2 border-b text-center">
@@ -448,9 +504,9 @@ const App = () => {
                 </thead>
                 <tbody>
                   {mergedData.map((row, rowIndex) => (
-                    <tr key={rowIndex} className="hover:bg-gray-100">
+                    <tr key={rowIndex} className="hover:bg-slate-50">
                       {canonicalHeaders.map((canonicalKey, i) => (
-                        <td key={i} className="p-2 border px-4 text-gray-700">
+                        <td key={i} className="p-2 border border-slate-200 px-4 text-slate-700">
                           {String(getCellValue(row, canonicalKey))}
                         </td>
                       ))}
@@ -462,9 +518,9 @@ const App = () => {
           </details>
         </div>
         {/* Filter Settings */}
-        <div id="filter-ui" className="space-y-1">
-          <h2 className="font-bold">Filters</h2>
-          <div className="space-y-1 px-2">
+        <div id="filter-ui" className="space-y-1 px-3">
+          <h2 className="font-bold text-slate-800">Filters</h2>
+          <div className="space-y-1">
             {canonicalHeaders.map((canonicalKey, index) => (
               <div key={index} className="flex flex-col sm:flex-row sm:items-center sm:space-x-2 space-y-1 sm:space-y-0">
                 <label className="w-full sm:w-32">{canonicalHeaderGroups.get(canonicalKey)?.display ?? canonicalKey}:</label>
@@ -486,9 +542,17 @@ const App = () => {
             <button
               id="clear-filters-button"
               onClick={() => setColumnFilters({})}
-              className="p-2 bg-red-600 text-black rounded shadow"
+              className="p-2 bg-red-600 text-white rounded shadow hover:bg-red-700"
             >
               Clear Filters
+            </button>
+            <button
+              id="clear-all-data-button"
+              onClick={handleClearAllData}
+              className="p-2 bg-rose-600 text-white rounded shadow hover:bg-rose-700"
+              title="Remove all sample and imported rows"
+            >
+              Clear All Data
             </button>
           </div>
         </div>
@@ -534,19 +598,19 @@ const App = () => {
           <button
             id="copy-pivot-button"
             onClick={copyPivotTableToClipboard}
-            className="mb-4 p-2 bg-yellow-600 text-black rounded shadow"
+            className="mb-4 p-2 bg-indigo-600 text-white rounded shadow hover:bg-indigo-700"
           >
             Copy Pivot Table
           </button>
           {copyStatus && (
-            <div className="mt-2 text-green-500">{copyStatus}</div>
+            <div className="mt-2 text-emerald-600">{copyStatus}</div>
           )}
         </div>
       </div>
 
       {/* Resize handle (desktop only) */}
       <div
-        className="hidden md:block w-1 bg-gray-300 cursor-col-resize"
+        className="hidden md:block w-1 bg-slate-300 hover:bg-slate-400 cursor-col-resize"
         onMouseDown={startSidebarResize}
         title="Drag to resize sidebar"
       />
@@ -555,11 +619,25 @@ const App = () => {
       <div className="w-full md:flex-1 md:h-screen h-auto px-2 flex flex-col min-w-0">
         {/* Tabs */}
         <div className="p-2">
-          <div className="flex text-lg font-bold space-x-2">
-            <button className="border-b-2" onClick={() => handleTabSelection("chart")}>
+          <div className="flex text-sm font-medium space-x-2">
+            <button
+              className={`px-3 py-1.5 border-b-2 transition-colors ${
+                activeTab === "chart"
+                  ? "border-indigo-600 text-indigo-700"
+                  : "border-transparent text-slate-600 hover:text-slate-800"
+              }`}
+              onClick={() => handleTabSelection("chart")}
+            >
               chart
             </button>
-            <button className="border-b-2" onClick={() => handleTabSelection("table")}>
+            <button
+              className={`px-3 py-1.5 border-b-2 transition-colors ${
+                activeTab === "table"
+                  ? "border-indigo-600 text-indigo-700"
+                  : "border-transparent text-slate-600 hover:text-slate-800"
+              }`}
+              onClick={() => handleTabSelection("table")}
+            >
               table
             </button>
           </div>
@@ -590,20 +668,20 @@ const App = () => {
           )}
           {activeTab === "table" && (
             <div id="pivot-table" className="w-full bg-white p-4 rounded shadow-md mt-4 overflow-x-auto">
-              <h2 className="text-lg font-bold mb-2 text-gray-700">Pivot Table</h2>
-              <table className="w-full min-w-max break-all border">
-                <thead className="bg-blue-800 text-white">
+              <h2 className="text-lg font-bold mb-2 text-slate-800">Pivot Table</h2>
+              <table className="w-full min-w-max break-all border border-slate-200">
+                <thead className="bg-slate-900 text-white text-xs uppercase tracking-wider">
                   <tr>
                     {pivotTable[0]?.map((headerCell, cellIndex) => (
-                      <th key={cellIndex} className="p-2 border-b text-center">{headerCell}</th>
+                      <th key={cellIndex} className="p-2 border-b border-slate-200 text-center">{headerCell}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {pivotTable.slice(1).map((row, rowIndex) => (
-                    <tr key={rowIndex} className="hover:bg-gray-100">
+                    <tr key={rowIndex} className="hover:bg-slate-50">
                       {row.map((cell, cellIndex) => (
-                        <td key={cellIndex} className="p-2 border px-4 text-gray-700">{cell}</td>
+                        <td key={cellIndex} className="p-2 border border-slate-200 px-4 text-slate-700">{cell}</td>
                       ))}
                     </tr>
                   ))}
