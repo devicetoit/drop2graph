@@ -1,0 +1,79 @@
+import Papa from "papaparse";
+import type { CellValue, CsvRow } from "../types";
+import { INTERNAL_KEYS } from "./columns";
+
+export interface ParsedCsv {
+  fields: string[];
+  rows: CsvRow[];
+  warnings: string[];
+}
+
+/** UTF-8 / UTF-16 / Shift_JIS（Excel の既定）を判別して文字列にする */
+export const decodeText = (buffer: ArrayBuffer): string => {
+  const bytes = new Uint8Array(buffer);
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(buffer);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(buffer);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+  } catch {
+    return new TextDecoder("shift_jis").decode(buffer);
+  }
+};
+
+const normalizeHeader = (header: string, index: number): string => {
+  const name = header.trim();
+  if (!name) return `列${index + 1}`;
+  // アプリが付与する列と衝突する名前は、元データを失わないよう改名する
+  return INTERNAL_KEYS.has(name) ? `${name}_csv` : name;
+};
+
+const NUMBER_PATTERN = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;
+
+/** 日時は時差で値がずれないよう、変換せず元の文字のまま残す */
+const toCellValue = (raw: string | undefined): CellValue => {
+  const text = raw?.trim() ?? "";
+  if (!text) return null;
+  if (/^true$/i.test(text)) return true;
+  if (/^false$/i.test(text)) return false;
+  if (NUMBER_PATTERN.test(text)) {
+    const value = Number(text);
+    // 桁の大きい ID などは、数値にすると下の桁が失われる
+    if (Math.abs(value) <= Number.MAX_SAFE_INTEGER || /[.e]/i.test(text)) return value;
+  }
+  return text;
+};
+
+const WARNING_TEXT: Record<string, string> = {
+  TooFewFields: "列が足りない行があります",
+  TooManyFields: "列が多すぎる行があり、余分な値を無視しました",
+};
+
+const summarizeErrors = (errors: Papa.ParseError[]): string[] => {
+  const byCode = new Map<string, Papa.ParseError[]>();
+  for (const error of errors) {
+    // 1列だけの CSV では区切り文字を推定できないが、問題なく読める
+    if (error.type === "Delimiter") continue;
+    byCode.set(error.code, [...(byCode.get(error.code) ?? []), error]);
+  }
+  return [...byCode].map(([code, group]) => {
+    const text = WARNING_TEXT[code] ?? "引用符の対応が正しくない箇所があります";
+    const row = group[0].row;
+    const where = row === undefined ? "" : `、最初はデータ${row + 1}行目`;
+    return `${text}（${group.length}件${where}）`;
+  });
+};
+
+export const parseCsv = (text: string): ParsedCsv => {
+  const parsed = Papa.parse<Record<string, string>>(text, {
+    header: true,
+    skipEmptyLines: "greedy",
+    transformHeader: normalizeHeader,
+  });
+  const fields = parsed.meta.fields ?? [];
+  const rows = parsed.data.map((raw) => {
+    const row: CsvRow = {};
+    for (const field of fields) row[field] = toCellValue(Object.hasOwn(raw, field) ? raw[field] : undefined);
+    return row;
+  });
+  return { fields, rows, warnings: summarizeErrors(parsed.errors) };
+};
