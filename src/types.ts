@@ -46,6 +46,8 @@ export interface PivotRow {
 export interface Pivot {
   xName: string;
   seriesNames: string[];
+  /** 系列の種類数。上限を超えると seriesNames と rows は空になる */
+  seriesCount: number;
   rows: PivotRow[];
   /** 同じ X・系列に複数の行があり、集計されたセルの数 */
   collisions: number;

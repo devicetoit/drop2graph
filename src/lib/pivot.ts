@@ -1,5 +1,8 @@
-import type { Aggregation, Axes, CellValue, Column, ColumnFilters, CsvRow, Pivot, PivotRow } from "../types";
-import { cellText, compareText, getCell, isDateText, isMostlyNumeric, normalizeDateText } from "./columns";
+import type { Aggregation, Axes, CellValue, Column, ColumnFilters, CsvRow, DataFile, Pivot, PivotRow } from "../types";
+import { cellText, compareText, getCell, isDateText, isMostlyNumeric, LABEL_KEY, normalizeDateText } from "./columns";
+
+/** 表は X の数 × 系列数の大きさになるため、時刻のような列を系列に選ぶとメモリを使い切る */
+export const MAX_SERIES = 200;
 
 export const filterRows = (
   rows: CsvRow[],
@@ -13,6 +16,19 @@ export const filterRows = (
   return rows.filter((row) =>
     active.every(({ column, values }) => values.has(cellText(getCell(row, column))))
   );
+};
+
+/** ファイルのラベルを変えたとき、ラベルでの絞り込みも新しい名前に合わせる */
+export const relabelFilters = (filters: ColumnFilters, files: DataFile[], id: number, label: string): ColumnFilters => {
+  const selected = filters[LABEL_KEY];
+  const target = files.find((file) => file.id === id);
+  if (!selected || !target) return filters;
+  const oldText = cellText(target.label);
+  if (!selected.includes(oldText)) return filters;
+  // 同じラベルのファイルがほかにもあれば、そちらの選択は残す
+  const isShared = files.some((file) => file.id !== id && cellText(file.label) === oldText);
+  const kept = isShared ? selected : selected.filter((value) => value !== oldText);
+  return { ...filters, [LABEL_KEY]: [...new Set([...kept, cellText(label)])] };
 };
 
 const aggregate = (values: CellValue[], method: Aggregation): CellValue => {
@@ -53,7 +69,7 @@ export const buildPivot = (
   const xColumn = columns.get(axes.x);
   const yColumn = columns.get(axes.y);
   const seriesColumn = columns.get(axes.series);
-  const empty: Pivot = { xName: xColumn?.display ?? "", seriesNames: [], rows: [], collisions: 0 };
+  const empty: Pivot = { xName: xColumn?.display ?? "", seriesNames: [], seriesCount: 0, rows: [], collisions: 0 };
   if (!xColumn || !yColumn) return empty;
 
   const seriesIndex = new Map<string, number>();
@@ -66,6 +82,8 @@ export const buildPivot = (
 
     const name = seriesColumn ? cellText(getCell(row, seriesColumn)) : yColumn.display;
     if (!seriesIndex.has(name)) seriesIndex.set(name, seriesIndex.size);
+    // 上限を超えたら表は作らず、案内に使う種類数だけ数える
+    if (seriesIndex.size > MAX_SERIES) continue;
     const index = seriesIndex.get(name)!;
 
     const xKey = String(x);
@@ -73,6 +91,9 @@ export const buildPivot = (
     if (!group) groups.set(xKey, (group = { x, cells: [] }));
     (group.cells[index] ??= []).push(y);
   }
+
+  const seriesCount = seriesIndex.size;
+  if (seriesCount > MAX_SERIES) return { ...empty, seriesCount };
 
   const order = seriesColumn ? [...seriesIndex.keys()].sort(compareText) : [...seriesIndex.keys()];
   let collisions = 0;
@@ -85,7 +106,7 @@ export const buildPivot = (
       return aggregate(values, aggregation);
     }),
   }));
-  return { ...empty, seriesNames: order, rows: sortByX(pivotRows), collisions };
+  return { ...empty, seriesNames: order, seriesCount, rows: sortByX(pivotRows), collisions };
 };
 
 const toTable = (pivot: Pivot): (CellValue | undefined)[][] => [

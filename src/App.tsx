@@ -11,7 +11,7 @@ import { useDataFiles } from "./hooks/useDataFiles";
 import { useFileDrop } from "./hooks/useFileDrop";
 import { countHiddenByLog, countNonNumeric, isNumericX, isNumericY, omitsMarkers } from "./lib/chart";
 import { buildColumns, mergeRows, resolveAxes, suggestAxes, uniqueTexts } from "./lib/columns";
-import { buildPivot, filterRows, pivotToCsv, pivotToTsv } from "./lib/pivot";
+import { buildPivot, filterRows, MAX_SERIES, pivotToCsv, pivotToTsv, relabelFilters } from "./lib/pivot";
 import type { AxisChoice, ColumnFilters } from "./types";
 
 // Plotly は大きいので、画面の表示を待たせないよう分けて読み込む
@@ -93,6 +93,11 @@ const App = () => {
     setSettings(DEFAULT_SETTINGS);
   };
 
+  const renameFile = (id: number, label: string) => {
+    setFilters((prev) => relabelFilters(prev, files, id, label));
+    data.renameFile(id, label);
+  };
+
   const importFiles = async (selected: File[]) => {
     if (!selected.length) return;
     const startsFresh = isSample || files.length === 0;
@@ -149,6 +154,15 @@ const App = () => {
           <Button onClick={() => setFilters({})}>絞り込みをすべて解除</Button>
         </Message>
       );
+    if (pivot.seriesCount > MAX_SERIES)
+      return (
+        <Message
+          title="系列が多すぎて表示できません"
+          text={`「${columns.get(axes.series)?.display}」には${pivot.seriesCount.toLocaleString()}種類の値があります。表示できるのは${MAX_SERIES}種類までです。別の列で分けるか、絞り込みで種類を減らしてください。`}
+        >
+          <Button onClick={() => setAxisChoice((prev) => ({ ...prev, series: "" }))}>系列を分けずに表示</Button>
+        </Message>
+      );
     if (!hasPivot)
       return <Message title="この軸では表示できません" text="X軸とY軸の両方に値がある行がありません。別の列を選んでください。" />;
     if (view === "table") return <PivotTable key={`${axes.x}/${axes.y}/${axes.series}`} pivot={pivot} />;
@@ -190,7 +204,7 @@ const App = () => {
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-4">
           {files.length > 0 && (
             <>
-              <FileList files={files} isSample={isSample} onRename={data.renameFile} onRemove={data.removeFiles} />
+              <FileList files={files} isSample={isSample} onRename={renameFile} onRemove={data.removeFiles} />
               <FilterPanel rows={rows} columns={columns} filters={filters} onChange={setFilters} />
             </>
           )}

@@ -3,7 +3,7 @@ import type { Axes, DataFile } from "../types";
 import { buildTraces, countHiddenByLog, countNonNumeric } from "./chart";
 import { buildColumns, mergeRows, resolveAxes, suggestAxes } from "./columns";
 import { decodeText, parseCsv } from "./csv";
-import { buildPivot, filterRows, pivotToCsv, pivotToTsv } from "./pivot";
+import { buildPivot, filterRows, MAX_SERIES, pivotToCsv, pivotToTsv, relabelFilters } from "./pivot";
 
 const file = (id: number, name: string, csv: string): DataFile => {
   const { fields, rows } = parseCsv(csv);
@@ -127,6 +127,25 @@ describe("ピボット", () => {
   it("系列を自然順に並べ、「（空）」は最後に置く", () => {
     const { rows, columns } = load(file(1, "a", "x,y,s\n1,1,\n1,2,V10\n1,3,V2"));
     expect(buildPivot(rows, axes("x", "y", "s"), columns, "last").seriesNames).toEqual(["V2", "V10", "（空）"]);
+  });
+
+  it("系列が上限を超えたら表を作らず、種類数だけを返す", () => {
+    const build = (count: number) => {
+      const lines = Array.from({ length: count }, (_, i) => `${i},1,s${i}`);
+      const { rows, columns } = load(file(1, "a", `x,y,s\n${lines.join("\n")}`));
+      return buildPivot(rows, axes("x", "y", "s"), columns, "last");
+    };
+    expect(build(MAX_SERIES).rows).toHaveLength(MAX_SERIES);
+    expect(build(MAX_SERIES + 5)).toMatchObject({ seriesCount: MAX_SERIES + 5, seriesNames: [], rows: [] });
+  });
+
+  it("ラベルを変えると、ラベルでの絞り込みも追従する", () => {
+    const files = [file(1, "a", "x,y\n1,2"), file(2, "b", "x,y\n1,3")];
+    expect(relabelFilters({ label: ["a"], x: ["1"] }, files, 1, "新")).toEqual({ label: ["新"], x: ["1"] });
+    expect(relabelFilters({ label: ["b"] }, files, 1, "新")).toEqual({ label: ["b"] });
+    expect(relabelFilters({ label: ["a", "b"] }, files, 1, "b")).toEqual({ label: ["b"] });
+    const sameLabel = files.map((item) => ({ ...item, label: "同じ" }));
+    expect(relabelFilters({ label: ["同じ"] }, sameLabel, 1, "新")).toEqual({ label: ["同じ", "新"] });
   });
 
   it("区切り文字を含む値を引用符で囲んで書き出す", () => {
