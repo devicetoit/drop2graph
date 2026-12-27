@@ -33,7 +33,7 @@ npm run dev
 
 ## 使い方
 
-1. CSVを画面のどこかにドロップします。最初に表示されるサンプルデータは、自分のファイルを読み込むと置き換わります。
+1. CSVを画面のどこかにドロップします。最初に表示されるサンプルデータは、自分のファイルを読み込むと置き換わります。サンプルは国内5都市の月ごとの気温・降水量・湿度（2021〜2025年）です。
 2. 必要に応じて、グラフの上でX軸・Y軸・系列の分け方を変えます。
 3. 左の「絞り込み」で列を開き、残したい値にチェックを入れます。何も選んでいない列は、すべての値が対象です。
 4. 「表」に切り替えると、グラフの元になった集計表を確認できます。
@@ -75,3 +75,5 @@ React、TypeScript、Vite、Tailwind CSS、Plotly.js（基本版）、TanStack T
 ## ライセンス
 
 MIT License
+
+サンプルデータ（[src/lib/sampleFiles.ts](src/lib/sampleFiles.ts)）は、気象庁「過去の気象データ」（https://www.data.jma.go.jp/stats/etrn/index.php ）を加工して作成したものです。MIT Licenseの対象外で、[気象庁ホームページの利用条件](https://www.jma.go.jp/jma/kishou/info/coment.html)に従います。

@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import type { DataFile } from "../types";
+import { SAMPLE_CREDIT } from "../lib/sampleFiles";
 import { Button, IconButton } from "./ui";
 
 interface FileListProps {
@@ -49,5 +50,12 @@ export const FileList = ({ files, isSample, onRename, onRemove }: FileListProps)
         </li>
       ))}
     </ul>
+    {isSample && (
+      <p className="pt-2 text-xs text-ink-soft">
+        <a href={SAMPLE_CREDIT.url} target="_blank" rel="noreferrer" className="underline hover:text-accent">
+          {SAMPLE_CREDIT.text}
+        </a>
+      </p>
+    )}
   </section>
 );

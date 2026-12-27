@@ -3,6 +3,7 @@ import type { Axes, DataFile } from "../types";
 import { buildTraces, countHiddenByLog, countNonNumeric } from "./chart";
 import { buildColumns, mergeRows, resolveAxes, suggestAxes } from "./columns";
 import { decodeText, parseCsv } from "./csv";
+import { SAMPLE_FILES } from "./sampleFiles";
 import { buildPivot, filterRows, MAX_SERIES, pivotToCsv, pivotToTsv, relabelFilters } from "./pivot";
 
 const file = (id: number, name: string, csv: string): DataFile => {
@@ -72,6 +73,15 @@ describe("列と軸", () => {
   it("X と共通の行がない列は Y に選ばない", () => {
     const { rows, columns } = load(file(1, "a", "t,v\n1,2"), file(2, "b", "温度,y\n1,2"));
     expect(suggestAxes(rows, columns, 2)).toMatchObject({ x: "t", y: "v" });
+  });
+
+  it("サンプルデータは、都市ごとの気温の推移として表示される", () => {
+    const { rows, columns } = load(...SAMPLE_FILES);
+    const suggested = suggestAxes(rows, columns, SAMPLE_FILES.length);
+    expect(suggested).toEqual(axes("年月", "平均気温（℃）", "label"));
+    const pivot = buildPivot(rows, suggested, columns, "last");
+    expect(pivot.rows).toHaveLength(60);
+    expect(pivot.rows.every(({ cells }) => cells.length === 5 && cells.every((cell) => typeof cell === "number"))).toBe(true);
   });
 
   it("消えた列の選択は自動選択に戻し、「分けない」は保つ", () => {
