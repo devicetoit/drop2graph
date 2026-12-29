@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { DataFile } from "../types";
-import { decodeText, parseCsv } from "../lib/csv";
+import { parseCsvFile } from "../lib/parseCsvFile";
 import { SAMPLE_FILES } from "../lib/sampleFiles";
 
 export interface Notice {
@@ -51,7 +51,7 @@ export const useDataFiles = () => {
     const loaded = await Promise.all(
       accepted.map(async ({ file, id }): Promise<DataFile | null> => {
         try {
-          const { fields, rows, warnings } = parseCsv(decodeText(await file.arrayBuffer()));
+          const { fields, rows, warnings } = await parseCsvFile(file);
           warnings.forEach((text) => addNotice({ tone: "error", text: `${file.name}: ${text}` }));
           if (!rows.length) {
             addNotice({ tone: "error", text: `${file.name} にデータ行がありません。1行目を列名、2行目以降をデータにしてください。` });

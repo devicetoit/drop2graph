@@ -48,18 +48,20 @@ const WARNING_TEXT: Record<string, string> = {
   TooManyFields: "列が多すぎる行があり、余分な値を無視しました",
 };
 
-const summarizeErrors = (errors: Papa.ParseError[]): string[] => {
-  const byCode = new Map<string, Papa.ParseError[]>();
+/** エラーはコードごとに件数と最初の行だけを数える（不正な行が多くても線形時間で済む） */
+export const summarizeErrors = (errors: Papa.ParseError[]): string[] => {
+  const byCode = new Map<string, { count: number; firstRow: number | undefined }>();
   for (const error of errors) {
     // 1列だけの CSV では区切り文字を推定できないが、問題なく読める
     if (error.type === "Delimiter") continue;
-    byCode.set(error.code, [...(byCode.get(error.code) ?? []), error]);
+    const entry = byCode.get(error.code);
+    if (entry) entry.count += 1;
+    else byCode.set(error.code, { count: 1, firstRow: error.row });
   }
-  return [...byCode].map(([code, group]) => {
+  return [...byCode].map(([code, { count, firstRow }]) => {
     const text = WARNING_TEXT[code] ?? "引用符の対応が正しくない箇所があります";
-    const row = group[0].row;
-    const where = row === undefined ? "" : `、最初はデータ${row + 1}行目`;
-    return `${text}（${group.length}件${where}）`;
+    const where = firstRow === undefined ? "" : `、最初はデータ${firstRow + 1}行目`;
+    return `${text}（${count}件${where}）`;
   });
 };
 
@@ -77,3 +79,6 @@ export const parseCsv = (text: string): ParsedCsv => {
   });
   return { fields, rows, warnings: summarizeErrors(parsed.errors) };
 };
+
+/** ファイルの中身（バイト列）から、文字コードの判別と解析までをまとめて行う */
+export const parseCsvBuffer = (buffer: ArrayBuffer): ParsedCsv => parseCsv(decodeText(buffer));

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Axes, DataFile } from "../types";
 import { buildTraces, countHiddenByLog, countNonNumeric } from "./chart";
 import { buildColumns, mergeRows, resolveAxes, suggestAxes } from "./columns";
-import { decodeText, parseCsv } from "./csv";
+import { decodeText, parseCsv, parseCsvBuffer } from "./csv";
+import { parseCsvFile } from "./parseCsvFile";
 import { SAMPLE_FILES } from "./sampleFiles";
 import { buildPivot, filterRows, MAX_SERIES, pivotToCsv, pivotToTsv, relabelFilters } from "./pivot";
 
@@ -39,6 +40,23 @@ describe("CSV の読み込み", () => {
   it("列数の過不足を1件にまとめて知らせ、1列の CSV では警告しない", () => {
     expect(parseCsv("a,b\n1\n2\n3,4\n").warnings).toEqual(["列が足りない行があります（2件、最初はデータ1行目）"]);
     expect(parseCsv("a\n1\n2\n").warnings).toEqual([]);
+  });
+
+  it("不正な行が多くても、警告の集計が短時間で終わる", () => {
+    const csv = "a,b\n" + "1\n".repeat(50_000);
+    const started = performance.now();
+    const { warnings } = parseCsv(csv);
+    expect(warnings).toEqual(["列が足りない行があります（50000件、最初はデータ1行目）"]);
+    expect(performance.now() - started).toBeLessThan(2000);
+  });
+
+  it("バイト列から解析でき、Worker のない環境ではファイルを主スレッドで解析する", async () => {
+    const bytes = new TextEncoder().encode("x,y\n1,2\n");
+    expect(parseCsvBuffer(bytes.buffer).rows).toEqual([{ x: 1, y: 2 }]);
+    const file = new File([bytes], "a.csv", { type: "text/csv" });
+    const { fields, rows } = await parseCsvFile(file);
+    expect(fields).toEqual(["x", "y"]);
+    expect(rows).toEqual([{ x: 1, y: 2 }]);
   });
 });
 
