@@ -1,11 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Config } from "plotly.js";
-import Plotly from "plotly.js/dist/plotly-basic.min";
-import createPlotlyComponent from "react-plotly.js/factory";
+import type { Config, Data, Layout } from "plotly.js";
+import Plotly from "plotly.js-basic-dist-min";
 import type { ChartType, Pivot } from "../types";
 import { buildLayout, buildTraces } from "../lib/chart";
 
-const Plot = createPlotlyComponent(Plotly);
+interface PlotProps {
+  data: Data[];
+  layout: Partial<Layout>;
+  config: Partial<Config>;
+}
+
+/** react-plotly.js の代わりに、Plotly.react で描画と更新を行う薄いラッパー */
+const Plot = ({ data, layout, config }: PlotProps) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = ref.current;
+    return () => {
+      if (root) Plotly.purge(root);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (ref.current) void Plotly.react(ref.current, data, layout, config);
+  }, [data, layout, config]);
+
+  return <div ref={ref} />;
+};
 
 const CONFIG: Partial<Config> = {
   displayModeBar: true,
